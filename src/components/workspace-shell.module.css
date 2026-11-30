@@ -143,14 +143,12 @@
   border-radius: var(--radius-control);
   transition:
     background-color 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
+    color 160ms ease;
 }
 
 a.navigationItem:hover {
   background: var(--background);
   color: var(--foreground);
-  transform: translateX(2px);
 }
 
 .activeNavigationItem {
@@ -189,19 +187,6 @@ a.navigationItem:hover {
 
 .main {
   min-width: 0;
-  animation: workspaceEnter 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-@keyframes workspaceEnter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @media (max-width: 720px) {

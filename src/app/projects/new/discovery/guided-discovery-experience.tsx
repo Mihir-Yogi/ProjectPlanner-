@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import {
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+  ViewTransition,
+} from "react";
 import { jsPDF } from "jspdf";
 import { saveProject } from "@/lib/project-storage";
 import styles from "./guided-discovery-experience.module.css";
@@ -1200,7 +1206,9 @@ export function GuidedDiscoveryExperience() {
   }
 
   function goBack() {
-    setActiveIndex((index) => Math.max(0, index - 1));
+    startTransition(() => {
+      setActiveIndex((index) => Math.max(0, index - 1));
+    });
   }
 
   function goForward() {
@@ -1211,7 +1219,9 @@ export function GuidedDiscoveryExperience() {
       return;
     }
 
-    setActiveIndex((index) => Math.min(steps.length, index + 1));
+    startTransition(() => {
+      setActiveIndex((index) => Math.min(steps.length, index + 1));
+    });
   }
 
   function buildPlanPreview() {
@@ -1524,7 +1534,7 @@ export function GuidedDiscoveryExperience() {
                 );
               })}
             </ol>
-            <p className={styles.progressCount}>
+            <p className={styles.progressCount} aria-live="polite">
               {isReview
                 ? showPlanPreview
                   ? "Plan preview"
@@ -1980,6 +1990,12 @@ export function GuidedDiscoveryExperience() {
           </section>
           )
         ) : currentStep ? (
+          <ViewTransition
+            key={activeIndex}
+            enter="discovery-step-enter"
+            exit="discovery-step-exit"
+            default="none"
+          >
           <section className={styles.question} aria-labelledby="question-title">
             <div className={styles.questionHeading}>
               <p className={styles.questionEyebrow}>
@@ -2138,6 +2154,7 @@ export function GuidedDiscoveryExperience() {
               </button>
             </div>
           </section>
+          </ViewTransition>
         ) : null}
       </section>
     </div>

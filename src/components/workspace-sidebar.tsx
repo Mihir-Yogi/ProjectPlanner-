@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./workspace-shell.module.css";
 
 export type WorkspacePage =
@@ -19,12 +19,29 @@ const futureNavigation = ["Templates"];
 
 export function WorkspaceSidebar({ activePage }: WorkspaceSidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
   const isDashboard = activePage === "dashboard";
   const isCapture = activePage === "capture";
   const isDiscovery = activePage === "discovery";
   const isProjects = activePage === "projects";
   const isSettings = activePage === "settings";
   const closeNavigation = () => setIsOpen(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        menuToggleRef.current?.focus();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
 
   return (
     <div className={styles.sidebarInner}>
@@ -42,6 +59,7 @@ export function WorkspaceSidebar({ activePage }: WorkspaceSidebarProps) {
         </Link>
 
         <button
+          ref={menuToggleRef}
           className={styles.menuToggle}
           type="button"
           aria-label={isOpen ? "Close navigation" : "Open navigation"}

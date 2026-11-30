@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ViewTransition } from "react";
 import { WorkspaceSidebar, type WorkspacePage } from "./workspace-sidebar";
 import styles from "./workspace-shell.module.css";
 
@@ -16,7 +17,17 @@ export function WorkspaceShell({
       <aside className={styles.sidebar}>
         <WorkspaceSidebar activePage={activePage} />
       </aside>
-      <main className={styles.main}>{children}</main>
+      <main className={styles.main}>
+        <ViewTransition
+          enter="workspace-page-enter"
+          exit="workspace-page-exit"
+          update="workspace-page-update"
+          share="none"
+          default="none"
+        >
+          {children}
+        </ViewTransition>
+      </main>
     </div>
   );
 }

@@ -771,6 +771,10 @@
     padding: 24px 18px 20px;
   }
 
+  .question {
+    padding-bottom: 112px;
+  }
+
   .textAnswer textarea,
   .planTextInput,
   .planTextarea {
@@ -813,6 +817,31 @@
   }
 
   .questionFooter {
-    flex-wrap: wrap;
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0;
+    padding: 12px max(18px, calc((100vw - 500px) / 2))
+      calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: color-mix(in srgb, var(--background) 92%, transparent);
+    box-shadow: 0 -8px 24px rgb(23 27 26 / 8%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .questionFooter .secondaryButton {
+    min-width: 84px;
+    min-height: 48px;
+  }
+
+  .questionFooter .continueButton {
+    min-height: 48px;
+    flex: 1;
+    max-width: 280px;
   }
 }

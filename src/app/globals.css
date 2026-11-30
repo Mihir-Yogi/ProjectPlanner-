@@ -57,6 +57,7 @@
 
 html {
   min-height: 100%;
+  scrollbar-gutter: stable;
 }
 
 html,
@@ -95,6 +96,7 @@ button {
 
 button:not(:disabled) {
   cursor: pointer;
+  touch-action: manipulation;
   transition:
     background-color 160ms ease,
     border-color 160ms ease,
@@ -113,6 +115,63 @@ button:not(:disabled):active {
   border-radius: 3px;
 }
 
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.workspace-page-exit),
+::view-transition-old(.workspace-page-update) {
+  animation: 100ms ease-out both workspace-page-fade-out;
+}
+
+::view-transition-new(.workspace-page-enter),
+::view-transition-new(.workspace-page-update) {
+  animation: 180ms ease-out both workspace-page-fade-in;
+}
+
+::view-transition-old(.discovery-step-exit) {
+  animation: 100ms ease-out both discovery-step-fade-out;
+}
+
+::view-transition-new(.discovery-step-enter) {
+  animation: 180ms ease-out both discovery-step-fade-in;
+}
+
+@keyframes workspace-page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes workspace-page-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes discovery-step-fade-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes discovery-step-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -121,5 +180,12 @@ button:not(:disabled):active {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
