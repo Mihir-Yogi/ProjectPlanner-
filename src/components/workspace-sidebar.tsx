@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { AccountActions } from "./account-actions";
 import styles from "./workspace-shell.module.css";
 
 export type WorkspacePage =
@@ -13,11 +14,23 @@ export type WorkspacePage =
 
 type WorkspaceSidebarProps = {
   activePage: WorkspacePage;
+  isAdmin: boolean;
+  brandName: string;
+  tagline: string;
+  signupsEnabled: boolean;
+  guidedDiscoveryEnabled: boolean;
 };
 
 const futureNavigation = ["Templates"];
 
-export function WorkspaceSidebar({ activePage }: WorkspaceSidebarProps) {
+export function WorkspaceSidebar({
+  activePage,
+  isAdmin,
+  brandName,
+  tagline,
+  signupsEnabled,
+  guidedDiscoveryEnabled,
+}: WorkspaceSidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const isDashboard = activePage === "dashboard";
@@ -55,7 +68,7 @@ export function WorkspaceSidebar({ activePage }: WorkspaceSidebarProps) {
           <span className={styles.brandMark} aria-hidden="true">
             P
           </span>
-          <span className={styles.brandName}>ProjectPlanner</span>
+          <span className={styles.brandName}>{brandName}</span>
         </Link>
 
         <button
@@ -128,7 +141,7 @@ export function WorkspaceSidebar({ activePage }: WorkspaceSidebarProps) {
                 </Link>
               </li>
             )}
-            {isDiscovery ? (
+            {guidedDiscoveryEnabled && isDiscovery ? (
               <li>
                 <span
                   className={`${styles.navigationItem} ${styles.activeNavigationItem}`}
@@ -137,7 +150,7 @@ export function WorkspaceSidebar({ activePage }: WorkspaceSidebarProps) {
                   Discovery
                 </span>
               </li>
-            ) : (
+            ) : guidedDiscoveryEnabled ? (
               <li>
                 <Link
                   className={styles.navigationItem}
@@ -147,7 +160,18 @@ export function WorkspaceSidebar({ activePage }: WorkspaceSidebarProps) {
                   Discovery
                 </Link>
               </li>
-            )}
+            ) : null}
+            {isAdmin ? (
+              <li>
+                <Link
+                  className={styles.navigationItem}
+                  href="/admin"
+                  onClick={closeNavigation}
+                >
+                  Admin
+                </Link>
+              </li>
+            ) : null}
             <li>
               <Link
                 className={`${styles.navigationItem} ${
@@ -189,9 +213,11 @@ export function WorkspaceSidebar({ activePage }: WorkspaceSidebarProps) {
           </ul>
         </nav>
 
+        <AccountActions signupsEnabled={signupsEnabled} />
+
         <div className={styles.sidebarNote}>
           <span className={styles.sidebarNoteLabel}>A little more focus</span>
-          <p>Turn the next good idea into a plan you can follow.</p>
+          <p>{tagline}</p>
         </div>
       </div>
     </div>

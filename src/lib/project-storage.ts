@@ -1,62 +1,10 @@
-export type SavedProject = {
-  id: string;
-  title: string;
-  brief: string;
-  mode: "idea" | "client";
-  projectType: string;
-  businessType: string | null;
-  scope: string[];
-  stack: {
-    frontend: string;
-    backend: string;
-    database: string;
-    services: string;
-  };
-  openQuestions: string[];
-  createdAt: string;
-  updatedAt: string;
-};
+import { isSavedProject } from "./project-schema";
+import type { SavedProject, SavedProjectDraft } from "./project-schema";
 
-export type SavedProjectDraft = Omit<
-  SavedProject,
-  "id" | "createdAt" | "updatedAt"
->;
+export type { SavedProject, SavedProjectDraft } from "./project-schema";
 
 const STORAGE_KEY = "project-planner.saved-projects.v1";
 export const PROJECTS_CHANGED_EVENT = "project-planner:projects-changed";
-
-function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((item) => typeof item === "string");
-}
-
-function isSavedProject(value: unknown): value is SavedProject {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  const project = value as Record<string, unknown>;
-  const stack = project.stack;
-
-  return (
-    typeof project.id === "string" &&
-    typeof project.title === "string" &&
-    typeof project.brief === "string" &&
-    (project.mode === "idea" || project.mode === "client") &&
-    typeof project.projectType === "string" &&
-    (typeof project.businessType === "string" ||
-      project.businessType === null) &&
-    isStringArray(project.scope) &&
-    typeof stack === "object" &&
-    stack !== null &&
-    typeof (stack as Record<string, unknown>).frontend === "string" &&
-    typeof (stack as Record<string, unknown>).backend === "string" &&
-    typeof (stack as Record<string, unknown>).database === "string" &&
-    typeof (stack as Record<string, unknown>).services === "string" &&
-    isStringArray(project.openQuestions) &&
-    typeof project.createdAt === "string" &&
-    typeof project.updatedAt === "string"
-  );
-}
 
 function getStorage() {
   if (typeof window === "undefined") {

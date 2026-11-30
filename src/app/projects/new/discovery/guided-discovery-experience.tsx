@@ -1,5 +1,6 @@
 "use client";
 
+import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import {
   startTransition,
@@ -10,6 +11,7 @@ import {
 } from "react";
 import { jsPDF } from "jspdf";
 import { saveProject } from "@/lib/project-storage";
+import { saveSyncedProject } from "@/lib/project-sync";
 import styles from "./guided-discovery-experience.module.css";
 
 type ProjectMode = "idea" | "client";
@@ -1029,6 +1031,7 @@ function getPlanOpenQuestions(answers: Answers, scopeItems: string[]) {
 }
 
 export function GuidedDiscoveryExperience() {
+  const { isLoaded: isAuthLoaded, isSignedIn } = useUser();
   const [answers, setAnswers] = useState<Answers>(createInitialAnswers);
   const [activeIndex, setActiveIndex] = useState(0);
   const [showPlanPreview, setShowPlanPreview] = useState(false);
@@ -1042,6 +1045,7 @@ export function GuidedDiscoveryExperience() {
   const [savedProjectId, setSavedProjectId] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [isSavingProject, setIsSavingProject] = useState(false);
   const questionHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousActiveIndex = useRef(activeIndex);
   const steps = createSteps(answers);
@@ -1239,9 +1243,14 @@ export function GuidedDiscoveryExperience() {
     setShowPlanPreview(true);
   }
 
-  function saveCurrentProject() {
+  async function saveCurrentProject() {
     if (!answers.mode || !answers.projectType) {
       setSaveError("Complete the project type and path before saving.");
+      return;
+    }
+
+    if (!isAuthLoaded) {
+      setSaveError("Your account is still loading. Please try saving again.");
       return;
     }
 
@@ -1270,34 +1279,41 @@ export function GuidedDiscoveryExperience() {
       answers.database,
     );
 
-    try {
-      const savedProject = saveProject(
-        {
-          title: planIsCurrent
-            ? planTitle.trim() || "Untitled project"
-            : getPlanTitle(answers),
-          brief: planIsCurrent
-            ? planBrief.trim() || "No brief provided."
-            : getPlanBrief(answers),
-          mode: answers.mode,
-          projectType,
-          businessType: isBusinessProject(answers.projectType)
-            ? answers.businessType
-            : null,
-          scope,
-          stack: {
-            frontend,
-            backend,
-            database,
-            services: getMultiAnswerSummary(answers, "stackServices"),
-          },
-          openQuestions: getPlanOpenQuestions(answers, scope),
-        },
-        savedProjectId ?? undefined,
-      );
+    const draft = {
+      title: planIsCurrent
+        ? planTitle.trim() || "Untitled project"
+        : getPlanTitle(answers),
+      brief: planIsCurrent
+        ? planBrief.trim() || "No brief provided."
+        : getPlanBrief(answers),
+      mode: answers.mode,
+      projectType,
+      businessType: isBusinessProject(answers.projectType)
+        ? answers.businessType
+        : null,
+      scope,
+      stack: {
+        frontend,
+        backend,
+        database,
+        services: getMultiAnswerSummary(answers, "stackServices"),
+      },
+      openQuestions: getPlanOpenQuestions(answers, scope),
+    };
 
+    setIsSavingProject(true);
+    setSaveError("");
+    setSaveStatus(isSignedIn ? "Saving to your account..." : "Saving...");
+    try {
+      const savedProject = isSignedIn
+        ? await saveSyncedProject(draft, savedProjectId ?? undefined)
+        : saveProject(draft, savedProjectId ?? undefined);
       setSavedProjectId(savedProject.id);
-      setSaveStatus("Project saved in this browser.");
+      setSaveStatus(
+        isSignedIn
+          ? "Project synced to your account."
+          : "Project saved in this browser.",
+      );
       setSaveError("");
     } catch (error) {
       setSaveStatus("");
@@ -1306,6 +1322,8 @@ export function GuidedDiscoveryExperience() {
           ? error.message
           : "The project could not be saved.",
       );
+    } finally {
+      setIsSavingProject(false);
     }
   }
 
@@ -1502,7 +1520,11 @@ export function GuidedDiscoveryExperience() {
         </div>
         <p className={styles.memoryNote}>
           <span className={styles.memoryDot} aria-hidden="true" />
-          {saveStatus ? "Saved in this browser" : "Unsaved changes stay in this page"}
+          {saveStatus
+            ? isSignedIn
+              ? "Synced to your account"
+              : "Saved in this browser"
+            : "Unsaved changes stay in this page"}
         </p>
       </header>
 
@@ -1775,8 +1797,13 @@ export function GuidedDiscoveryExperience() {
                   className={styles.continueButton}
                   type="button"
                   onClick={saveCurrentProject}
+                  disabled={!isAuthLoaded || isSavingProject}
                 >
-                  {savedProjectId ? "Save changes" : "Save project"}
+                  {isSavingProject
+                    ? "Saving..."
+                    : savedProjectId
+                      ? "Save changes"
+                      : "Save project"}
                 </button>
                 {savedProjectId && (
                   <Link
@@ -1795,8 +1822,10 @@ export function GuidedDiscoveryExperience() {
                 </button>
               </div>
               <p className={styles.reviewNote}>
-                Unsaved changes stay in this page. Saving keeps this draft in
-                this browser only.
+                Unsaved changes stay in this page. Saving keeps this draft{" "}
+                {isSignedIn
+                  ? "in your account across devices."
+                  : "in this browser only."}
               </p>
               {saveStatus && (
                 <p className={styles.reviewNote} role="status">
@@ -1817,8 +1846,12 @@ export function GuidedDiscoveryExperience() {
             </h2>
             <p className={styles.reviewIntro}>
               {savedProjectId
-                ? "A project draft has been saved in this browser."
-                : "This is a working summary. Edit the plan, then save it in this browser."}
+                ? isSignedIn
+                  ? "A project draft has been saved to your account."
+                  : "A project draft has been saved in this browser."
+                : isSignedIn
+                  ? "This is a working summary. Edit the plan, then save it to your account."
+                  : "This is a working summary. Edit the plan, then save it in this browser."}
             </p>
 
             <dl className={styles.reviewList}>

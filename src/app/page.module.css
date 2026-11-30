@@ -285,6 +285,66 @@
   color: var(--foreground);
 }
 
+.guestImportPanel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid var(--teal);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}
+
+.guestImportPanel > div {
+  display: grid;
+  gap: 6px;
+}
+
+.guestImportEyebrow {
+  color: var(--teal);
+  font-family: var(--font-ibm-plex-mono), monospace;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.guestImportPanel > div > p:last-child {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.guestImportButton {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--blue);
+  color: var(--background);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-control);
+}
+
+.guestImportButton:hover:not(:disabled) {
+  background: var(--blue-hover);
+}
+
+.guestImportButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.projectsStatus {
+  margin-top: 12px;
+  color: var(--teal);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 @media (max-width: 1050px) {
   .content {
     padding-right: 44px;
@@ -299,6 +359,10 @@
 
   .emptyVisual {
     min-height: 180px;
+  }
+
+  .guestImportPanel {
+    align-items: flex-start;
   }
 
   .savedProjectsList {
@@ -369,6 +433,11 @@
   .pageDescription {
     max-width: 300px;
     font-size: 14px;
+  }
+
+  .guestImportPanel {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .sectionHeader h2 {

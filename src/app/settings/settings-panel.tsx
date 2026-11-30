@@ -135,7 +135,7 @@ export function SettingsPanel() {
 
     const confirmed = window.confirm(
       `Delete all ${projectCount} saved ${
-        projectCount === 1 ? "project" : "projects"
+        projectCount === 1 ? "guest project" : "guest projects"
       } from this browser? This cannot be undone.`,
     );
     if (!confirmed) {
@@ -197,10 +197,10 @@ export function SettingsPanel() {
       <section className={styles.settingsSection} aria-labelledby="local-data">
         <div className={styles.sectionHeading}>
           <p className={styles.sectionNumber}>02 / Local data</p>
-          <h2 id="local-data">Your saved projects</h2>
+          <h2 id="local-data">Guest projects in this browser</h2>
           <p>
-            Projects stay in this browser. Export a backup or remove the local
-            copies.
+            These projects have not been synced to an account. Export a backup
+            or remove the local copies; synced account projects are unaffected.
           </p>
         </div>
         <div className={styles.dataPanel}>
@@ -208,11 +208,11 @@ export function SettingsPanel() {
             <strong>
               {projectCount === null
                 ? "Project count unavailable"
-                : `${projectCount} saved ${
+                : `${projectCount} guest ${
                     projectCount === 1 ? "project" : "projects"
                   }`}
             </strong>
-            <span>Stored only in this browser</span>
+            <span>Stored only on this device until imported</span>
           </div>
           <div className={styles.dataActions}>
             <button

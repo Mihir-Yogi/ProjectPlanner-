@@ -1,5 +1,6 @@
 "use client";
 
+import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
@@ -7,6 +8,10 @@ import {
   PROJECTS_CHANGED_EVENT,
   type SavedProject,
 } from "@/lib/project-storage";
+import {
+  getSyncedProjects,
+  importGuestProjects,
+} from "@/lib/project-sync";
 import styles from "./page.module.css";
 
 type DashboardProjectsProps = {
@@ -18,35 +23,130 @@ export function DashboardProjects({
   heading = "Recent projects",
   eyebrow = "Keep your momentum",
 }: DashboardProjectsProps) {
+  const { isLoaded, isSignedIn } = useUser();
   const [projects, setProjects] = useState<SavedProject[] | null>(null);
   const [error, setError] = useState("");
+  const [guestProjectCount, setGuestProjectCount] = useState<number | null>(
+    null,
+  );
+  const [guestProjectError, setGuestProjectError] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [importStatus, setImportStatus] = useState("");
+  const [importError, setImportError] = useState("");
 
   useEffect(() => {
-    function refreshProjects() {
+    if (!isLoaded) {
+      return;
+    }
+
+    let active = true;
+
+    async function refreshProjects() {
+      let localProjects: SavedProject[] | null = null;
+      let localProjectError = "";
+
       try {
-        setProjects(getSavedProjects());
-        setError("");
+        localProjects = getSavedProjects();
+        if (active) {
+          setGuestProjectCount(localProjects.length);
+          setGuestProjectError("");
+        }
       } catch (loadError) {
-        setProjects(null);
-        setError(
+        localProjectError =
           loadError instanceof Error
             ? loadError.message
-            : "Saved projects could not be loaded.",
-        );
+            : "Guest projects could not be loaded.";
+        if (active) {
+          setGuestProjectCount(null);
+          setGuestProjectError(localProjectError);
+        }
+      }
+
+      if (!isSignedIn) {
+        if (active) {
+          setProjects(localProjects);
+          setError(localProjectError);
+        }
+        return;
+      }
+
+      try {
+        const accountProjects = await getSyncedProjects();
+        if (active) {
+          setProjects(accountProjects);
+          setError("");
+        }
+      } catch (loadError) {
+        if (active) {
+          setProjects(null);
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Your account projects could not be loaded.",
+          );
+        }
       }
     }
 
-    refreshProjects();
-    window.addEventListener(PROJECTS_CHANGED_EVENT, refreshProjects);
-    window.addEventListener("storage", refreshProjects);
-    window.addEventListener("focus", refreshProjects);
+    function handleRefresh() {
+      void refreshProjects();
+    }
+
+    void refreshProjects();
+    window.addEventListener(PROJECTS_CHANGED_EVENT, handleRefresh);
+    window.addEventListener("storage", handleRefresh);
+    window.addEventListener("focus", handleRefresh);
 
     return () => {
-      window.removeEventListener(PROJECTS_CHANGED_EVENT, refreshProjects);
-      window.removeEventListener("storage", refreshProjects);
-      window.removeEventListener("focus", refreshProjects);
+      active = false;
+      window.removeEventListener(PROJECTS_CHANGED_EVENT, handleRefresh);
+      window.removeEventListener("storage", handleRefresh);
+      window.removeEventListener("focus", handleRefresh);
     };
-  }, []);
+  }, [isLoaded, isSignedIn]);
+
+  async function handleImportGuestProjects() {
+    if (importing) {
+      return;
+    }
+
+    setImporting(true);
+    setImportStatus("");
+    setImportError("");
+
+    try {
+      const result = await importGuestProjects();
+      setImportStatus(
+        result.importedCount > 0
+          ? `Imported ${result.importedCount} ${
+              result.importedCount === 1 ? "project" : "projects"
+            } to your account${
+              result.alreadyPresentCount > 0
+                ? `; ${result.alreadyPresentCount} were already there`
+                : ""
+            }. Local copies remain on this device.`
+          : "These guest projects are already in your account. Local copies remain on this device.",
+      );
+      try {
+        setProjects(await getSyncedProjects());
+        setError("");
+      } catch (loadFailure) {
+        setError(
+          loadFailure instanceof Error
+            ? loadFailure.message
+            : "Your account projects could not be refreshed.",
+        );
+      }
+    } catch (importFailure) {
+      setImportError(
+        importFailure instanceof Error
+          ? importFailure.message
+          : "Guest projects could not be imported.",
+      );
+    } finally {
+      setImporting(false);
+    }
+  }
 
   const projectCount = projects?.length ?? 0;
 
@@ -66,6 +166,46 @@ export function DashboardProjects({
             : `${projectCount} ${projectCount === 1 ? "project" : "projects"}`}
         </span>
       </div>
+
+      {isLoaded && isSignedIn && guestProjectError && (
+        <p className={styles.projectsError} role="alert">
+          {guestProjectError}
+        </p>
+      )}
+      {isLoaded &&
+        isSignedIn &&
+        guestProjectCount !== null &&
+        guestProjectCount > 0 && (
+          <div className={styles.guestImportPanel}>
+            <div>
+              <p className={styles.guestImportEyebrow}>Guest projects</p>
+              <p>
+                {guestProjectCount}{" "}
+                {guestProjectCount === 1 ? "project is" : "projects are"} saved
+                only in this browser. Import them to access them across your
+                devices; local copies will remain here.
+              </p>
+            </div>
+            <button
+              className={styles.guestImportButton}
+              type="button"
+              onClick={handleImportGuestProjects}
+              disabled={importing}
+            >
+              {importing ? "Importing..." : "Import guest projects"}
+            </button>
+          </div>
+        )}
+      {importStatus && (
+        <p className={styles.projectsStatus} role="status">
+          {importStatus}
+        </p>
+      )}
+      {importError && (
+        <p className={styles.projectsError} role="alert">
+          {importError}
+        </p>
+      )}
 
       {error ? (
         <p className={styles.projectsError} role="alert">

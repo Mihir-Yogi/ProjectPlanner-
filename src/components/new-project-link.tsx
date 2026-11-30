@@ -4,12 +4,17 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { useAppPreferences } from "./app-preferences";
 
-type NewProjectLinkProps = Omit<ComponentProps<typeof Link>, "href">;
+type NewProjectLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
+  guidedDiscoveryEnabled?: boolean;
+};
 
-export function NewProjectLink(props: NewProjectLinkProps) {
+export function NewProjectLink({
+  guidedDiscoveryEnabled = true,
+  ...props
+}: NewProjectLinkProps) {
   const { preferences } = useAppPreferences();
   const href =
-    preferences.projectStart === "capture"
+    preferences.projectStart === "capture" || !guidedDiscoveryEnabled
       ? "/projects/new"
       : "/projects/new/discovery";
 

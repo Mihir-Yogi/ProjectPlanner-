@@ -1,9 +1,11 @@
 "use client";
 
+import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import { NewProjectLink } from "@/components/new-project-link";
 import { useEffect, useState } from "react";
 import { getSavedProject, type SavedProject } from "@/lib/project-storage";
+import { getSyncedProject } from "@/lib/project-sync";
 import styles from "./project-details.module.css";
 
 type ProjectDetailsProps = {
@@ -17,26 +19,46 @@ function getErrorMessage(error: unknown) {
 }
 
 export function ProjectDetails({ projectId }: ProjectDetailsProps) {
+  const { isLoaded, isSignedIn } = useUser();
   const [project, setProject] = useState<SavedProject | null>(null);
   const [error, setError] = useState("");
   const [loadedProjectId, setLoadedProjectId] = useState<string | null>(null);
-  const isLoading = loadedProjectId !== projectId;
+  const isLoading = !isLoaded || loadedProjectId !== projectId;
 
   useEffect(() => {
-    function loadProject() {
+    if (!isLoaded) {
+      return;
+    }
+
+    let active = true;
+
+    async function loadProject() {
+      setLoadedProjectId(null);
       try {
-        setProject(getSavedProject(projectId));
-        setError("");
+        const savedProject = isSignedIn
+          ? await getSyncedProject(projectId)
+          : getSavedProject(projectId);
+        if (active) {
+          setProject(savedProject);
+          setError("");
+        }
       } catch (loadError) {
-        setProject(null);
-        setError(getErrorMessage(loadError));
+        if (active) {
+          setProject(null);
+          setError(getErrorMessage(loadError));
+        }
       } finally {
-        setLoadedProjectId(projectId);
+        if (active) {
+          setLoadedProjectId(projectId);
+        }
       }
     }
 
-    loadProject();
-  }, [projectId]);
+    void loadProject();
+    return () => {
+      active = false;
+    };
+  }, [isLoaded, isSignedIn, projectId]);
 
   if (isLoading) {
     return (
@@ -69,10 +91,15 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
         </Link>
         <section className={styles.notFound}>
           <p className={styles.eyebrow}>Project not found</p>
-          <h1>This saved project isn’t available in this browser.</h1>
+          <h1>
+            {isSignedIn
+              ? "This saved project isn’t available in your account."
+              : "This saved project isn’t available in this browser."}
+          </h1>
           <p>
-            It may have been cleared from browser storage or saved in a
-            different browser.
+            {isSignedIn
+              ? "Check that you’re signed in to the account that owns this project."
+              : "It may have been cleared from browser storage or saved in a different browser."}
           </p>
         </section>
       </div>
@@ -97,7 +124,9 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
           <h1>{project.title}</h1>
           <p className={styles.pageDescription}>{project.brief}</p>
         </div>
-        <p className={styles.savedLabel}>Saved in this browser</p>
+        <p className={styles.savedLabel}>
+          {isSignedIn ? "Synced to your account" : "Saved in this browser"}
+        </p>
       </header>
 
       <p className={styles.updatedDate}>Last saved {updatedDate}</p>

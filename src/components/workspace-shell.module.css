@@ -151,6 +151,11 @@ a.navigationItem:hover {
   color: var(--foreground);
 }
 
+.navigationItem.activeNavigationItem:hover {
+  background: var(--blue);
+  color: var(--background);
+}
+
 .activeNavigationItem {
   background: var(--blue);
   color: var(--background);
@@ -162,6 +167,55 @@ a.navigationItem:hover {
   color: var(--muted);
   font-size: 9px;
   letter-spacing: 0.5px;
+}
+
+.accountActions {
+  display: grid;
+  gap: 8px;
+  margin: 24px 6px 0;
+}
+
+.accountButton {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.accountButton:hover {
+  border-color: var(--teal);
+  background: var(--background);
+}
+
+.accountPrimary {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--background);
+}
+
+.accountPrimary:hover {
+  border-color: var(--blue-hover);
+  background: var(--blue-hover);
+}
+
+.signedInAccount {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .sidebarNote {
@@ -187,6 +241,23 @@ a.navigationItem:hover {
 
 .main {
   min-width: 0;
+}
+
+.shellLoading {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.settingsUnavailable {
+  padding: 10px 24px;
+  background: color-mix(in srgb, var(--yellow) 14%, var(--surface));
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
 }
 
 @media (max-width: 720px) {
@@ -240,7 +311,7 @@ a.navigationItem:hover {
   }
 
   .sidebarContentOpen {
-    max-height: 440px;
+    max-height: 620px;
     padding-top: 12px;
     border-top: 1px solid var(--line);
     opacity: 1;

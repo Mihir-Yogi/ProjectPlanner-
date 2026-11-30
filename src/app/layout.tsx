@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
 import { AppThemeSync } from "@/components/app-preferences";
 import "./globals.css";
 
@@ -31,8 +32,10 @@ export default function RootLayout({
       data-theme="system"
     >
       <body>
-        <AppThemeSync />
-        {children}
+        <ClerkProvider>
+          <AppThemeSync />
+          {children}
+        </ClerkProvider>
       </body>
     </html>
   );

@@ -18,6 +18,36 @@
   text-underline-offset: 4px;
 }
 
+.disabledState {
+  display: grid;
+  gap: 12px;
+  margin-top: 40px;
+  padding: clamp(24px, 5vw, 40px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft);
+}
+
+.disabledState h1 {
+  font-size: clamp(26px, 4vw, 38px);
+  letter-spacing: -1.5px;
+}
+
+.disabledState p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.disabledState a {
+  width: fit-content;
+  margin-top: 4px;
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 @media (max-width: 1050px) {
   .content {
     padding-right: 44px;

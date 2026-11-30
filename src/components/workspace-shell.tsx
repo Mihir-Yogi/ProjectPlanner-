@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
-import { ViewTransition } from "react";
+import { Suspense, ViewTransition } from "react";
+import { auth } from "@clerk/nextjs/server";
+import { isAdminUserId } from "@/lib/admin-access";
+import { getSiteSettingsOrDefault } from "@/lib/site-settings";
 import { WorkspaceSidebar, type WorkspacePage } from "./workspace-sidebar";
 import styles from "./workspace-shell.module.css";
 
@@ -8,16 +11,50 @@ type WorkspaceShellProps = {
   children: ReactNode;
 };
 
-export function WorkspaceShell({
+export function WorkspaceShell(props: WorkspaceShellProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className={styles.shellLoading} role="status">
+          Loading workspace…
+        </div>
+      }
+    >
+      <WorkspaceShellContent {...props} />
+    </Suspense>
+  );
+}
+
+async function WorkspaceShellContent({
   activePage,
   children,
 }: WorkspaceShellProps) {
+  const [{ userId }, siteSettings] = await Promise.all([
+    auth(),
+    getSiteSettingsOrDefault(),
+  ]);
+
   return (
     <div className={styles.appFrame}>
       <aside className={styles.sidebar}>
-        <WorkspaceSidebar activePage={activePage} />
+        <WorkspaceSidebar
+          activePage={activePage}
+          isAdmin={isAdminUserId(userId)}
+          brandName={siteSettings.settings.brandName}
+          tagline={siteSettings.settings.tagline}
+          signupsEnabled={siteSettings.settings.signupsEnabled}
+          guidedDiscoveryEnabled={
+            siteSettings.settings.guidedDiscoveryEnabled
+          }
+        />
       </aside>
       <main className={styles.main}>
+        {siteSettings.unavailable ? (
+          <p className={styles.settingsUnavailable} role="status">
+            Live site settings are unavailable. The default workspace settings
+            are being used.
+          </p>
+        ) : null}
         <ViewTransition
           enter="workspace-page-enter"
           exit="workspace-page-exit"
