@@ -54,11 +54,18 @@
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 140ms ease;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-soft);
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .createButton:hover {
-  background: #394a7d;
+  background: var(--blue-hover);
+  box-shadow: 0 8px 20px rgb(32 38 36 / 12%);
+  transform: translateY(-2px);
 }
 
 .createButton:focus-visible {
@@ -118,6 +125,8 @@
   padding: 38px 44px;
   background: var(--blue);
   color: var(--background);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft);
 }
 
 .emptyKicker,
@@ -159,6 +168,7 @@
   justify-items: center;
   gap: 12px;
   border: 1px solid rgb(245 241 232 / 45%);
+  border-radius: var(--radius-card);
 }
 
 .visualLabel,
@@ -192,14 +202,22 @@
   background: var(--surface);
   color: var(--foreground);
   text-decoration: none;
+  border-radius: var(--radius-card);
+  box-shadow: 0 3px 12px rgb(32 38 36 / 4%);
   transition:
     border-color 140ms ease,
-    transform 140ms ease;
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .savedProjectCard:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
   border-color: var(--teal);
+  box-shadow: var(--shadow-soft);
+}
+
+.savedProjectCard:active {
+  transform: scale(0.995);
 }
 
 .savedProjectCard:focus-visible {

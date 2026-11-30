@@ -2,10 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getSavedProjects, type SavedProject } from "@/lib/project-storage";
+import {
+  getSavedProjects,
+  PROJECTS_CHANGED_EVENT,
+  type SavedProject,
+} from "@/lib/project-storage";
 import styles from "./page.module.css";
 
-export function DashboardProjects() {
+type DashboardProjectsProps = {
+  heading?: string;
+  eyebrow?: string;
+};
+
+export function DashboardProjects({
+  heading = "Recent projects",
+  eyebrow = "Keep your momentum",
+}: DashboardProjectsProps) {
   const [projects, setProjects] = useState<SavedProject[] | null>(null);
   const [error, setError] = useState("");
 
@@ -25,10 +37,12 @@ export function DashboardProjects() {
     }
 
     refreshProjects();
+    window.addEventListener(PROJECTS_CHANGED_EVENT, refreshProjects);
     window.addEventListener("storage", refreshProjects);
     window.addEventListener("focus", refreshProjects);
 
     return () => {
+      window.removeEventListener(PROJECTS_CHANGED_EVENT, refreshProjects);
       window.removeEventListener("storage", refreshProjects);
       window.removeEventListener("focus", refreshProjects);
     };
@@ -39,12 +53,12 @@ export function DashboardProjects() {
   return (
     <section
       className={styles.projectsSection}
-      aria-labelledby="recent-projects-title"
+      aria-labelledby="saved-projects-title"
     >
       <div className={styles.sectionHeader}>
         <div>
-          <p className={styles.eyebrow}>Keep your momentum</p>
-          <h2 id="recent-projects-title">Recent projects</h2>
+          <p className={styles.eyebrow}>{eyebrow}</p>
+          <h2 id="saved-projects-title">{heading}</h2>
         </div>
         <span className={styles.projectCount}>
           {projects === null

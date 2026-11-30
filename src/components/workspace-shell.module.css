@@ -6,7 +6,7 @@
 
 .sidebar {
   border-right: 1px solid var(--line);
-  background: #f0ece3;
+  background: var(--surface);
 }
 
 .sidebarInner {
@@ -46,6 +46,8 @@
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -1px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-soft);
 }
 
 .brandName {
@@ -135,14 +137,27 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 11px;
-  color: #555d58;
+  color: var(--muted);
   font-size: 13px;
   font-weight: 500;
+  border-radius: var(--radius-control);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+a.navigationItem:hover {
+  background: var(--background);
+  color: var(--foreground);
+  transform: translateX(2px);
 }
 
 .activeNavigationItem {
-  background: var(--foreground);
+  background: var(--blue);
   color: var(--background);
+  font-weight: 600;
+  box-shadow: var(--shadow-soft);
 }
 
 .navigationStatus {
@@ -167,13 +182,26 @@
 .sidebarNote p {
   max-width: 175px;
   margin-top: 9px;
-  color: #575e59;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
 }
 
 .main {
   min-width: 0;
+  animation: workspaceEnter 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes workspaceEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 720px) {
@@ -211,6 +239,7 @@
     background: transparent;
     color: var(--foreground);
     cursor: pointer;
+    border-radius: var(--radius-control);
   }
 
   .sidebarContent {
@@ -263,6 +292,8 @@
     border-bottom: 1px solid var(--line);
     background: transparent;
     font-size: 14px;
+    border-radius: 0;
+    transform: none;
   }
 
   .mobileMenuList .navigationItem::before {
@@ -279,14 +310,19 @@
 
   a.navigationItem:hover {
     border-color: var(--teal);
-    background: #e8eee8;
+    background: var(--surface);
   }
 
   .activeNavigationItem {
     border-color: var(--line);
-    background: var(--surface);
-    color: var(--foreground);
+    background: var(--blue);
+    color: var(--background);
     font-weight: 600;
+  }
+
+  .mobileMenuList a.activeNavigationItem:hover {
+    background: var(--blue-hover);
+    color: var(--background);
   }
 
   .mobileMenuList .activeNavigationItem::before {
@@ -299,7 +335,7 @@
     padding: 3px 6px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    background: #e7e1d5;
+    background: var(--surface);
     font-size: 8px;
   }
 

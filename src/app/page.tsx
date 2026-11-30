@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NewProjectLink } from "@/components/new-project-link";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { DashboardProjects } from "./dashboard-projects";
 import styles from "./page.module.css";
@@ -17,14 +17,13 @@ export default function DashboardPage() {
           </div>
 
           <div className={styles.createAction}>
-            <Link
+            <NewProjectLink
               className={styles.createButton}
-              href="/projects/new/discovery"
               aria-describedby="create-project-note"
             >
               <span aria-hidden="true">+</span>
               New project
-            </Link>
+            </NewProjectLink>
             <span className={styles.createNote} id="create-project-note">
               Start with a clear project plan
             </span>

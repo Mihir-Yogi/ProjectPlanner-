@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
+import { AppThemeSync } from "@/components/app-preferences";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -24,8 +25,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${ibmPlexMono.variable}`}>
-      <body>{children}</body>
+    <html
+      lang="en"
+      className={`${dmSans.variable} ${ibmPlexMono.variable}`}
+      data-theme="system"
+    >
+      <body>
+        <AppThemeSync />
+        {children}
+      </body>
     </html>
   );
 }

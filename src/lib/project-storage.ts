@@ -23,6 +23,7 @@ export type SavedProjectDraft = Omit<
 >;
 
 const STORAGE_KEY = "project-planner.saved-projects.v1";
+export const PROJECTS_CHANGED_EVENT = "project-planner:projects-changed";
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -138,5 +139,20 @@ export function saveProject(
     );
   }
 
+  window.dispatchEvent(new Event(PROJECTS_CHANGED_EVENT));
   return savedProject;
+}
+
+export function clearSavedProjects(): number {
+  const storage = getStorage();
+  const projects = getSavedProjects();
+
+  try {
+    storage.removeItem(STORAGE_KEY);
+  } catch {
+    throw new Error("Saved projects could not be removed from browser storage.");
+  }
+
+  window.dispatchEvent(new Event(PROJECTS_CHANGED_EVENT));
+  return projects.length;
 }

@@ -8,13 +8,14 @@ export type WorkspacePage =
   | "dashboard"
   | "capture"
   | "discovery"
-  | "projects";
+  | "projects"
+  | "settings";
 
 type WorkspaceSidebarProps = {
   activePage: WorkspacePage;
 };
 
-const futureNavigation = ["Templates", "Settings"];
+const futureNavigation = ["Templates"];
 
 export function WorkspaceSidebar({ activePage }: WorkspaceSidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,6 +23,7 @@ export function WorkspaceSidebar({ activePage }: WorkspaceSidebarProps) {
   const isCapture = activePage === "capture";
   const isDiscovery = activePage === "discovery";
   const isProjects = activePage === "projects";
+  const isSettings = activePage === "settings";
   const closeNavigation = () => setIsOpen(false);
 
   return (
@@ -133,12 +135,30 @@ export function WorkspaceSidebar({ activePage }: WorkspaceSidebarProps) {
                 className={`${styles.navigationItem} ${
                   isProjects ? styles.activeNavigationItem : ""
                 }`}
-                href="/#recent-projects-title"
+                href="/projects"
                 aria-current={isProjects ? "page" : undefined}
                 onClick={closeNavigation}
               >
                 Projects
               </Link>
+            </li>
+            <li>
+              {isSettings ? (
+                <span
+                  className={`${styles.navigationItem} ${styles.activeNavigationItem}`}
+                  aria-current="page"
+                >
+                  Settings
+                </span>
+              ) : (
+                <Link
+                  className={styles.navigationItem}
+                  href="/settings"
+                  onClick={closeNavigation}
+                >
+                  Settings
+                </Link>
+              )}
             </li>
             {futureNavigation.map((item) => (
               <li key={item}>

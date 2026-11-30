@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NewProjectLink } from "@/components/new-project-link";
 import { useEffect, useState } from "react";
 import { getSavedProject, type SavedProject } from "@/lib/project-storage";
 import styles from "./project-details.module.css";
@@ -50,7 +51,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
   if (error) {
     return (
       <div className={styles.content}>
-        <Link className={styles.backLink} href="/#recent-projects-title">
+        <Link className={styles.backLink} href="/projects">
           Back to projects
         </Link>
         <p className={styles.error} role="alert">
@@ -63,7 +64,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
   if (!project) {
     return (
       <div className={styles.content}>
-        <Link className={styles.backLink} href="/#recent-projects-title">
+        <Link className={styles.backLink} href="/projects">
           Back to projects
         </Link>
         <section className={styles.notFound}>
@@ -84,7 +85,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
 
   return (
     <div className={styles.content}>
-      <Link className={styles.backLink} href="/#recent-projects-title">
+      <Link className={styles.backLink} href="/projects">
         Back to projects
       </Link>
       <header className={styles.pageHeader}>
@@ -175,9 +176,9 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
       </section>
 
       <div className={styles.actions}>
-        <Link className={styles.primaryAction} href="/projects/new/discovery">
+        <NewProjectLink className={styles.primaryAction}>
           Start a new project
-        </Link>
+        </NewProjectLink>
       </div>
     </div>
   );

@@ -35,6 +35,8 @@
   padding: 36px;
   background: var(--blue);
   color: var(--background);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft);
 }
 
 .eyebrow,
@@ -112,6 +114,8 @@
   padding: 32px;
   border: 1px solid var(--line);
   background: var(--surface);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft);
 }
 
 .formHeading h2 {
@@ -151,12 +155,16 @@
 .fieldGroup input,
 .fieldGroup textarea {
   width: 100%;
-  border: 1px solid #bdb6a9;
+  border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--background);
   color: var(--foreground);
   font: inherit;
   font-size: 14px;
+  border-radius: var(--radius-control);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .fieldGroup input {
@@ -180,6 +188,7 @@
 .fieldGroup input:focus-visible,
 .fieldGroup textarea:focus-visible {
   border-color: var(--blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 18%, transparent);
 }
 
 .fieldHint,
@@ -212,6 +221,13 @@
   color: var(--background);
   font-size: 13px;
   font-weight: 600;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-soft);
+}
+
+.saveButton:hover:not(:disabled) {
+  background: var(--blue-hover);
+  transform: translateY(-2px);
 }
 
 .saveButton:disabled {
@@ -284,6 +300,11 @@
   .captureForm {
     gap: 20px;
     padding: 22px;
+  }
+
+  .fieldGroup input,
+  .fieldGroup textarea {
+    font-size: 16px;
   }
 
   .saveArea {

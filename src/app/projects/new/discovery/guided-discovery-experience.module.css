@@ -64,6 +64,9 @@
 .wizard {
   border: 1px solid var(--line);
   background: var(--surface);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
 }
 
 .progressArea {
@@ -96,7 +99,7 @@
 .groupMarker {
   width: 8px;
   height: 8px;
-  border: 1px solid #969a91;
+  border: 1px solid var(--muted);
   border-radius: 50%;
 }
 
@@ -123,13 +126,15 @@
 .progressTrack {
   height: 4px;
   margin-top: 16px;
-  background: #d7d1c5;
+  background: var(--line);
+  border-radius: 999px;
 }
 
 .progressTrack span {
   display: block;
   height: 100%;
   background: var(--blue);
+  border-radius: inherit;
   transition: width 180ms ease-out;
 }
 
@@ -188,7 +193,10 @@
   cursor: pointer;
   transition:
     border-color 140ms ease,
-    background-color 140ms ease;
+    background-color 140ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+  border-radius: var(--radius-control);
 }
 
 .singleChoice:hover,
@@ -196,8 +204,20 @@
   border-color: var(--blue);
 }
 
+.singleChoice:hover {
+  background: var(--surface);
+  box-shadow: 0 5px 16px rgb(32 38 36 / 6%);
+  transform: translateY(-1px);
+}
+
+.singleChoice:active,
+.multiChoice:active {
+  transform: scale(0.99);
+}
+
 .selectedChoice {
-  background: #e6e9f4;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--blue);
 }
 
 .choiceCopy {
@@ -247,14 +267,17 @@
   width: 100%;
   min-height: 125px;
   padding: 13px 14px;
-  border: 1px solid #bdb6a9;
-  border-radius: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: var(--background);
   color: var(--foreground);
   font: inherit;
   font-size: 13px;
   line-height: 1.6;
   resize: vertical;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .textAnswer textarea:disabled {
@@ -264,6 +287,7 @@
 
 .textAnswer textarea:focus-visible {
   border-color: var(--blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 18%, transparent);
 }
 
 .textAnswer textarea::placeholder {
@@ -279,6 +303,7 @@
   color: var(--muted);
   font-size: 11px;
   cursor: pointer;
+  border-radius: var(--radius-control);
 }
 
 .notDecidedButton:hover,
@@ -288,7 +313,7 @@
 }
 
 .selectedNotDecided {
-  background: #e1ebe5;
+  background: var(--surface);
   font-weight: 600;
 }
 
@@ -317,6 +342,16 @@
   color: var(--foreground);
   font-size: 12px;
   cursor: pointer;
+  border-radius: var(--radius-control);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.multiChoice:hover {
+  border-color: var(--teal);
+  transform: translateY(-1px);
 }
 
 .multiChoice:focus-within {
@@ -340,7 +375,7 @@
   height: 16px;
   flex: 0 0 16px;
   place-items: center;
-  border: 1px solid #969a91;
+  border: 1px solid var(--muted);
   background: transparent;
 }
 
@@ -360,7 +395,8 @@
 
 .multiChoice:has(input:checked) {
   border-color: var(--blue);
-  background: #e6e9f4;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--blue);
 }
 
 .questionFooter {
@@ -389,6 +425,7 @@
   border: 1px solid var(--line);
   background: transparent;
   color: var(--foreground);
+  border-radius: var(--radius-control);
 }
 
 .secondaryButton:disabled {
@@ -396,10 +433,24 @@
   opacity: 0.45;
 }
 
+.secondaryButton:hover:not(:disabled) {
+  border-color: var(--teal);
+  background: var(--surface);
+}
+
 .continueButton {
   border: 1px solid var(--blue);
   background: var(--blue);
   color: var(--background);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-soft);
+}
+
+.continueButton:hover:not(:disabled) {
+  border-color: var(--blue-hover);
+  background: var(--blue-hover);
+  box-shadow: 0 8px 20px rgb(32 38 36 / 12%);
+  transform: translateY(-2px);
 }
 
 .continueButton:disabled {
@@ -445,7 +496,10 @@
 }
 
 .textButton {
+  display: inline-flex;
   min-height: 44px;
+  align-items: center;
+  justify-content: center;
   padding: 0 10px;
   border: 0;
   background: transparent;
@@ -453,6 +507,17 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  text-decoration: none;
+  border-radius: var(--radius-control);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.textButton:hover {
+  background: var(--background);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .reviewNote {
@@ -509,10 +574,13 @@
   width: 100%;
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: var(--radius-control);
   background: var(--background);
   color: var(--foreground);
   font: inherit;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .planTextInput,
@@ -575,6 +643,26 @@
   font-size: 11px;
   line-height: 1.45;
   cursor: pointer;
+  border-radius: var(--radius-control);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    transform 140ms ease;
+}
+
+.planScopeChoice:hover {
+  border-color: var(--teal);
+  transform: translateY(-1px);
+}
+
+.planScopeChoice:focus-within {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.planScopeChoice:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--surface);
 }
 
 .planScopeChoice input {
@@ -599,7 +687,8 @@
   margin-top: 28px;
   padding: 18px 20px;
   border-left: 3px solid var(--teal);
-  background: #e9eee8;
+  background: var(--surface);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
 }
 
 .planQuestions ul {
@@ -682,6 +771,12 @@
     padding: 24px 18px 20px;
   }
 
+  .textAnswer textarea,
+  .planTextInput,
+  .planTextarea {
+    font-size: 16px;
+  }
+
   .planScopeList {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -715,5 +810,9 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 5px;
+  }
+
+  .questionFooter {
+    flex-wrap: wrap;
   }
 }

@@ -75,6 +75,8 @@
   padding: 24px;
   border: 1px solid var(--line);
   background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: 0 3px 14px rgb(32 38 36 / 4%);
 }
 
 .sectionHeading {
@@ -171,10 +173,17 @@
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-soft);
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .primaryAction:hover {
-  background: #394a7d;
+  background: var(--blue-hover);
+  transform: translateY(-2px);
 }
 
 @media (max-width: 720px) {

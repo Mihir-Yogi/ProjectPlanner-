@@ -1,0 +1,102 @@
+.content {
+  width: min(100%, 1256px);
+  margin: 0 auto;
+  padding: 68px 72px 88px;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.eyebrow {
+  color: var(--teal);
+  font-family: var(--font-ibm-plex-mono), monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.pageHeader h1 {
+  margin-top: 14px;
+  font-size: clamp(42px, 5.5vw, 64px);
+  font-weight: 700;
+  letter-spacing: -3.5px;
+  line-height: 1;
+}
+
+.pageDescription {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.createButton {
+  display: inline-flex;
+  min-height: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px;
+  background: var(--blue);
+  color: var(--background);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-soft);
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.createButton:hover {
+  background: var(--blue-hover);
+  box-shadow: var(--shadow-soft);
+  transform: translateY(-2px);
+}
+
+.createButton:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.createButton span {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+@media (max-width: 1050px) {
+  .content {
+    padding-right: 44px;
+    padding-left: 44px;
+  }
+}
+
+@media (max-width: 720px) {
+  .content {
+    padding: 42px 28px 64px;
+  }
+
+  .pageHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .pageHeader h1 {
+    letter-spacing: -2.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .content {
+    padding: 36px 20px 52px;
+  }
+}
