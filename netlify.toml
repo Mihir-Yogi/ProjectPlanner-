@@ -1,0 +1,5 @@
+[build.environment]
+  # The Clerk publishable key is public by design: Next.js inlines NEXT_PUBLIC_*
+  # values into the client bundle. Skip it during secrets scanning so the build
+  # isn't blocked. CLERK_SECRET_KEY is still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"
