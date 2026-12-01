@@ -53,6 +53,27 @@ export function getSavedProject(projectId: string): SavedProject | null {
   return getSavedProjects().find((project) => project.id === projectId) ?? null;
 }
 
+export function deleteSavedProject(projectId: string): boolean {
+  const storage = getStorage();
+  const projects = getSavedProjects();
+  const nextProjects = projects.filter((project) => project.id !== projectId);
+
+  if (nextProjects.length === projects.length) {
+    return false;
+  }
+
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(nextProjects));
+  } catch {
+    throw new Error(
+      "This project could not be deleted from browser storage.",
+    );
+  }
+
+  window.dispatchEvent(new Event(PROJECTS_CHANGED_EVENT));
+  return true;
+}
+
 export function saveProject(
   draft: SavedProjectDraft,
   projectId?: string,

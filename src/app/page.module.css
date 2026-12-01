@@ -54,6 +54,7 @@
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   border-radius: var(--radius-control);
   box-shadow: var(--shadow-soft);
   transition:
@@ -193,6 +194,14 @@
   list-style: none;
 }
 
+.savedProjectItem {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .savedProjectCard {
   display: flex;
   min-height: 205px;
@@ -210,8 +219,8 @@
     transform 160ms ease;
 }
 
-.savedProjectCard:hover {
-  transform: translateY(-4px);
+.savedProjectCard:hover,
+.savedProjectItem:hover .savedProjectCard {
   border-color: var(--teal);
   box-shadow: var(--shadow-soft);
 }
@@ -268,6 +277,97 @@
   color: var(--blue);
   font-weight: 600;
   white-space: nowrap;
+}
+
+.confirmDeleteButton,
+.cancelDeleteButton {
+  min-height: 34px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-control);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.deleteProjectButton {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  border-radius: var(--radius-control);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.deleteProjectButton:hover:not(:disabled) {
+  border-color: var(--coral);
+  background: var(--surface);
+  color: var(--coral-text);
+}
+
+.deleteProjectButton:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.deleteProjectButton svg {
+  width: 16px;
+  height: 16px;
+}
+
+.deleteProjectConfirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--coral);
+  background: var(--surface);
+  border-radius: var(--radius-control);
+}
+
+.deleteProjectConfirmation p {
+  flex: 1 1 100%;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.confirmDeleteButton {
+  border: 0;
+  background: var(--coral);
+  color: var(--background);
+}
+
+.confirmDeleteButton:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.cancelDeleteButton {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--foreground);
+}
+
+.deleteProjectButton:disabled,
+.confirmDeleteButton:disabled,
+.cancelDeleteButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .projectsLoading,

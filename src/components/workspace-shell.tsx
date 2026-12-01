@@ -6,32 +6,29 @@ import {
   isRootAdminUserId,
 } from "@/lib/admin-access";
 import { getSiteSettingsOrDefault } from "@/lib/site-settings";
-import { WorkspaceSidebar, type WorkspacePage } from "./workspace-sidebar";
+import { WorkspaceSettingsProvider } from "./workspace-settings-context";
+import {
+  WorkspaceRouteLoading,
+  WorkspaceSidebarLoading,
+} from "./workspace-loading";
+import { WorkspaceSidebar } from "./workspace-sidebar";
 import styles from "./workspace-shell.module.css";
 
 type WorkspaceShellProps = {
-  activePage: WorkspacePage;
   children: ReactNode;
 };
 
-export function WorkspaceShell(props: WorkspaceShellProps) {
+export function WorkspaceShell({ children }: WorkspaceShellProps) {
   return (
     <Suspense
-      fallback={
-        <div className={styles.shellLoading} role="status">
-          Loading workspace…
-        </div>
-      }
+      fallback={<WorkspaceRouteLoading />}
     >
-      <WorkspaceShellContent {...props} />
+      <WorkspaceShellContent>{children}</WorkspaceShellContent>
     </Suspense>
   );
 }
 
-async function WorkspaceShellContent({
-  activePage,
-  children,
-}: WorkspaceShellProps) {
+async function WorkspaceShellContent({ children }: WorkspaceShellProps) {
   const [{ userId }, siteSettings] = await Promise.all([
     auth(),
     getSiteSettingsOrDefault(),
@@ -46,36 +43,39 @@ async function WorkspaceShellContent({
   }
 
   return (
-    <div className={styles.appFrame}>
-      <aside className={styles.sidebar}>
-        <WorkspaceSidebar
-          activePage={activePage}
-          isAdmin={isAdmin}
-          brandName={siteSettings.settings.brandName}
-          tagline={siteSettings.settings.tagline}
-          signupsEnabled={siteSettings.settings.signupsEnabled}
-          guidedDiscoveryEnabled={
-            siteSettings.settings.guidedDiscoveryEnabled
-          }
-        />
-      </aside>
-      <main className={styles.main}>
-        {siteSettings.unavailable ? (
-          <p className={styles.settingsUnavailable} role="status">
-            Live site settings are unavailable. The default workspace settings
-            are being used.
-          </p>
-        ) : null}
-        <ViewTransition
-          enter="workspace-page-enter"
-          exit="workspace-page-exit"
-          update="workspace-page-update"
-          share="none"
-          default="none"
-        >
-          {children}
-        </ViewTransition>
-      </main>
-    </div>
+    <WorkspaceSettingsProvider
+      guidedDiscoveryEnabled={siteSettings.settings.guidedDiscoveryEnabled}
+    >
+      <div className={styles.appFrame}>
+        <aside className={styles.sidebar}>
+          <Suspense fallback={<WorkspaceSidebarLoading embedded />}>
+            <WorkspaceSidebar
+              isAdmin={isAdmin}
+              brandName={siteSettings.settings.brandName}
+              tagline={siteSettings.settings.tagline}
+              signupsEnabled={siteSettings.settings.signupsEnabled}
+              guidedDiscoveryEnabled={
+                siteSettings.settings.guidedDiscoveryEnabled
+              }
+            />
+          </Suspense>
+        </aside>
+        <main className={styles.main}>
+          {siteSettings.unavailable ? (
+            <p className={styles.settingsUnavailable} role="status">
+              Live site settings are unavailable. The default workspace
+              settings are being used.
+            </p>
+          ) : null}
+          <ViewTransition
+            update="workspace-page-update"
+            share="none"
+            default="none"
+          >
+            {children}
+          </ViewTransition>
+        </main>
+      </div>
+    </WorkspaceSettingsProvider>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useUser } from "@clerk/nextjs";
+import { useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -10,9 +11,9 @@ import {
   type SetStateAction,
 } from "react";
 import { jsPDF } from "jspdf";
-import type { SavedProjectDraft } from "@/lib/project-schema";
-import { saveProject } from "@/lib/project-storage";
-import { saveSyncedProject } from "@/lib/project-sync";
+import { isProjectId, type SavedProjectDraft } from "@/lib/project-schema";
+import { getSavedProject, saveProject } from "@/lib/project-storage";
+import { getSyncedProject, saveSyncedProject } from "@/lib/project-sync";
 import styles from "./guided-discovery-experience.module.css";
 
 const QUESTION_IDS = [
@@ -443,8 +444,15 @@ function AiCreditRequestPanel({
 
 export function GuidedDiscoveryExperience() {
   const { isLoaded: isAuthLoaded, isSignedIn } = useUser();
+  const searchParams = useSearchParams();
+  const draftId = searchParams.get("draftId");
   const [projectName, setProjectName] = useState("");
   const [projectDescription, setProjectDescription] = useState("");
+  const [draftLoadResult, setDraftLoadResult] = useState<{
+    projectId: string;
+    isSignedIn: boolean;
+    error?: string;
+  } | null>(null);
   const [questions, setQuestions] = useState<GeneratedQuestion[] | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<
@@ -473,6 +481,71 @@ export function GuidedDiscoveryExperience() {
   const [saveError, setSaveError] = useState("");
   const [isSavingProject, setIsSavingProject] = useState(false);
   const [pdfStatus, setPdfStatus] = useState("");
+
+  const draftLoadMatchesCurrent =
+    draftId !== null &&
+    draftLoadResult?.projectId === draftId &&
+    draftLoadResult.isSignedIn === Boolean(isSignedIn);
+  const isLoadingDraft =
+    Boolean(draftId) && (!isAuthLoaded || !draftLoadMatchesCurrent);
+  const draftLoadError = draftLoadMatchesCurrent
+    ? draftLoadResult?.error ?? ""
+    : "";
+
+  useEffect(() => {
+    if (!draftId || !isAuthLoaded) {
+      return;
+    }
+
+    let active = true;
+
+    void Promise.resolve()
+      .then(() => {
+        if (!isProjectId(draftId)) {
+          throw new Error("The saved idea link is invalid.");
+        }
+
+        return isSignedIn
+          ? getSyncedProject(draftId)
+          : getSavedProject(draftId);
+      })
+      .then((project) => {
+        if (!project || project.status !== "draft") {
+          throw new Error(
+            "This quick idea could not be found. Open Projects and try again.",
+          );
+        }
+
+        if (!active) {
+          return;
+        }
+
+        setProjectName(project.title);
+        setProjectDescription(project.brief);
+        setPlanTitle(project.title);
+        setPlanBrief(project.brief);
+        setSavedProjectId(project.id);
+        setDraftLoadResult({ projectId: draftId, isSignedIn: Boolean(isSignedIn) });
+      })
+      .catch((error: unknown) => {
+        if (!active) {
+          return;
+        }
+
+        setDraftLoadResult({
+          projectId: draftId,
+          isSignedIn: Boolean(isSignedIn),
+          error:
+            error instanceof Error
+              ? error.message
+              : "The saved idea could not be loaded.",
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [draftId, isAuthLoaded, isSignedIn]);
 
   const currentQuestion = questions?.[questionIndex];
   const isReview = questions !== null && questionIndex >= questions.length;
@@ -522,6 +595,7 @@ export function GuidedDiscoveryExperience() {
         database: "To be decided",
         services: "To be decided",
       },
+      status: "planned",
       openQuestions: [
         `Confirm integrations and delivery details. Initial constraint notes: ${getAnswer("constraints") || "None provided."}`,
       ],
@@ -594,7 +668,7 @@ export function GuidedDiscoveryExperience() {
       setAiStatus("");
       setChatMessages([]);
       setChatError("");
-      setSavedProjectId(null);
+      setSavedProjectId(isProjectId(draftId) ? draftId : null);
       setSaveStatus("");
       setSaveError("");
     } catch (error) {
@@ -999,6 +1073,16 @@ export function GuidedDiscoveryExperience() {
               </p>
             </div>
             <div className={styles.projectIntroFields}>
+              {isLoadingDraft ? (
+                <p className={styles.aiPending} role="status">
+                  Loading your saved idea...
+                </p>
+              ) : null}
+              {draftLoadError ? (
+                <p className={styles.aiError} role="alert">
+                  {draftLoadError}
+                </p>
+              ) : null}
               <label className={styles.planField}>
                 <span>Project name</span>
                 <input
@@ -1007,6 +1091,7 @@ export function GuidedDiscoveryExperience() {
                   autoComplete="off"
                   maxLength={120}
                   required
+                  disabled={isLoadingDraft}
                   value={projectName}
                   onChange={(event) => setProjectName(event.currentTarget.value)}
                   placeholder="For example, Local bakery website"
@@ -1019,6 +1104,7 @@ export function GuidedDiscoveryExperience() {
                   rows={4}
                   maxLength={2000}
                   required
+                  disabled={isLoadingDraft}
                   value={projectDescription}
                   onChange={(event) =>
                     setProjectDescription(event.currentTarget.value)
@@ -1038,6 +1124,7 @@ export function GuidedDiscoveryExperience() {
                 type="submit"
                 disabled={
                   !isAuthLoaded ||
+                  isLoadingDraft ||
                   isGeneratingQuestions ||
                   projectName.trim().length === 0 ||
                   projectDescription.trim().length === 0

@@ -205,9 +205,11 @@ export function SettingsPanel() {
         </div>
         <div className={styles.dataPanel}>
           <div className={styles.dataSummary}>
-            <strong>
+            <strong aria-live="polite">
               {projectCount === null
-                ? "Project count unavailable"
+                ? dataError
+                  ? "Project count unavailable"
+                  : "Loading guest project count…"
                 : `${projectCount} guest ${
                     projectCount === 1 ? "project" : "projects"
                   }`}

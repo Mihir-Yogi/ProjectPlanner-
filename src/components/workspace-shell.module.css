@@ -243,14 +243,6 @@ a.navigationItem:hover {
   min-width: 0;
 }
 
-.shellLoading {
-  display: grid;
-  min-height: 100vh;
-  place-items: center;
-  color: var(--muted);
-  font-size: 13px;
-}
-
 .settingsUnavailable {
   padding: 10px 24px;
   background: color-mix(in srgb, var(--yellow) 14%, var(--surface));

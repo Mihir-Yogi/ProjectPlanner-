@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { WorkspaceShell } from "@/components/workspace-shell";
-import { ProjectDetails } from "./project-details";
+import { WorkspaceLoading } from "@/components/workspace-loading";
+import { ProjectDetails } from "@/app/projects/[projectId]/project-details";
 
 type ProjectPageProps = {
   params: Promise<{ projectId: string }>;
@@ -13,10 +13,12 @@ async function ProjectContent({ params }: ProjectPageProps) {
 
 export default function ProjectPage({ params }: ProjectPageProps) {
   return (
-    <WorkspaceShell activePage="projects">
-      <Suspense fallback={<p>Loading saved project…</p>}>
-        <ProjectContent params={params} />
-      </Suspense>
-    </WorkspaceShell>
+    <Suspense
+      fallback={
+        <WorkspaceLoading variant="project" includeShell={false} />
+      }
+    >
+      <ProjectContent params={params} />
+    </Suspense>
   );
 }

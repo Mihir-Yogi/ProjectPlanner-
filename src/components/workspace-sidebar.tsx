@@ -1,19 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AccountActions } from "./account-actions";
 import styles from "./workspace-shell.module.css";
 
-export type WorkspacePage =
-  | "dashboard"
-  | "capture"
-  | "discovery"
-  | "projects"
-  | "settings";
-
 type WorkspaceSidebarProps = {
-  activePage: WorkspacePage;
   isAdmin: boolean;
   brandName: string;
   tagline: string;
@@ -24,7 +17,6 @@ type WorkspaceSidebarProps = {
 const futureNavigation = ["Templates"];
 
 export function WorkspaceSidebar({
-  activePage,
   isAdmin,
   brandName,
   tagline,
@@ -33,11 +25,15 @@ export function WorkspaceSidebar({
 }: WorkspaceSidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
-  const isDashboard = activePage === "dashboard";
-  const isCapture = activePage === "capture";
-  const isDiscovery = activePage === "discovery";
-  const isProjects = activePage === "projects";
-  const isSettings = activePage === "settings";
+  const pathname = usePathname() ?? "/";
+  const isDashboard = pathname === "/";
+  const isCapture = pathname === "/projects/new";
+  const isDiscovery = pathname === "/projects/new/discovery";
+  const isProjects =
+    pathname === "/projects" ||
+    (pathname.startsWith("/projects/") &&
+      !pathname.startsWith("/projects/new"));
+  const isSettings = pathname === "/settings";
   const closeNavigation = () => setIsOpen(false);
 
   useEffect(() => {

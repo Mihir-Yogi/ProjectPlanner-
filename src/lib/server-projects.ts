@@ -38,6 +38,7 @@ export function toSavedProject(
     id: document.id,
     title: document.title,
     brief: document.brief,
+    status: document.status ?? "planned",
     mode: document.mode,
     projectType: document.projectType,
     businessType: document.businessType,

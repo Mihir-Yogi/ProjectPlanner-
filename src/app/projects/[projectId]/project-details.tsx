@@ -3,6 +3,7 @@
 import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import { NewProjectLink } from "@/components/new-project-link";
+import { WorkspaceLoading } from "@/components/workspace-loading";
 import { useEffect, useState } from "react";
 import { getSavedProject, type SavedProject } from "@/lib/project-storage";
 import { getSyncedProject } from "@/lib/project-sync";
@@ -62,11 +63,7 @@ export function ProjectDetails({ projectId }: ProjectDetailsProps) {
 
   if (isLoading) {
     return (
-      <div className={styles.content}>
-        <p className={styles.loading} role="status">
-          Loading project…
-        </p>
-      </div>
+      <WorkspaceLoading variant="project" includeShell={false} />
     );
   }
 

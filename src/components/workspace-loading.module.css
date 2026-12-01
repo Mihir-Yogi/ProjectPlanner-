@@ -1,0 +1,1483 @@
+.frame,
+.contentLoading {
+  --skeleton-background: color-mix(
+    in srgb,
+    var(--muted) 12%,
+    var(--surface)
+  );
+  --skeleton-shimmer: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--foreground) 7%, transparent) 45%,
+    transparent 70%
+  );
+}
+
+.frame {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 248px minmax(0, 1fr);
+  background: var(--background);
+}
+
+.sidebar {
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.sidebarInner {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100vh;
+  min-height: 560px;
+  flex-direction: column;
+  padding: 28px 20px 24px;
+}
+
+.sidebarHeader {
+  display: contents;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+}
+
+.brandMark {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
+}
+
+.brandName {
+  width: 112px;
+  height: 15px;
+  border-radius: 8px;
+}
+
+.menuButton {
+  display: none;
+}
+
+.sidebarContent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.sectionLabel {
+  display: block;
+  width: 74px;
+  height: 10px;
+  margin: 56px 10px 12px;
+  border-radius: 8px;
+}
+
+.navigation {
+  display: grid;
+  gap: 4px;
+}
+
+.navigationItem {
+  display: flex;
+  height: 42px;
+  align-items: center;
+  padding: 0 11px;
+  border-radius: var(--radius-control);
+}
+
+.activeNavigationItem {
+  background-color: var(--blue);
+}
+
+.navigationTextDashboard,
+.navigationTextCapture,
+.navigationTextDiscovery,
+.navigationTextProjects,
+.navigationTextSettings,
+.navigationTextTemplates {
+  height: 12px;
+  border-radius: 8px;
+}
+
+.navigationTextDashboard {
+  width: 76px;
+}
+
+.navigationTextCapture {
+  width: 43px;
+}
+
+.navigationTextDiscovery {
+  width: 60px;
+}
+
+.navigationTextProjects {
+  width: 48px;
+}
+
+.navigationTextSettings {
+  width: 48px;
+}
+
+.navigationTextTemplates {
+  width: 58px;
+}
+
+.activeNavigationItem .navigationTextDashboard,
+.activeNavigationItem .navigationTextCapture,
+.activeNavigationItem .navigationTextDiscovery,
+.activeNavigationItem .navigationTextProjects,
+.activeNavigationItem .navigationTextSettings,
+.activeNavigationItem .navigationTextTemplates {
+  background-color: color-mix(in srgb, var(--background) 52%, var(--blue));
+}
+
+.accountActions {
+  display: grid;
+  gap: 8px;
+  margin: 24px 6px 0;
+}
+
+.accountButton {
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+.sidebarNote {
+  display: grid;
+  gap: 9px;
+  margin-top: auto;
+  padding: 16px 10px 4px;
+  border-top: 1px solid var(--line);
+}
+
+.sidebarNoteLabel {
+  width: 116px;
+  height: 9px;
+  margin-bottom: 1px;
+  border-radius: 8px;
+}
+
+.sidebarNoteLine,
+.sidebarNoteLineShort {
+  height: 10px;
+  border-radius: 8px;
+}
+
+.sidebarNoteLine {
+  width: 100%;
+}
+
+.sidebarNoteLineShort {
+  width: 72%;
+}
+
+.main {
+  min-width: 0;
+}
+
+.contentLoading {
+  min-width: 0;
+}
+
+.dashboardContent,
+.discoveryContent,
+.projectsPageContent,
+.settingsContent,
+.captureContent,
+.projectDetailsContent {
+  width: min(100%, 1256px);
+  margin: 0 auto;
+}
+
+.dashboardContent {
+  padding: 68px 72px 88px;
+}
+
+.projectsPageContent {
+  padding: 68px 72px 88px;
+}
+
+.projectsPageHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.projectsPageHeading {
+  display: grid;
+  justify-items: start;
+}
+
+.projectsPageEyebrow,
+.settingsEyebrow {
+  width: 110px;
+  height: 10px;
+  border-radius: 8px;
+}
+
+.projectsPageTitle {
+  width: min(320px, 100%);
+  height: clamp(42px, 5.5vw, 64px);
+  margin-top: 14px;
+  border-radius: 10px;
+}
+
+.projectsPageDescription {
+  width: min(350px, 100%);
+  height: 22px;
+  margin-top: 14px;
+  border-radius: 8px;
+}
+
+.projectsPageAction {
+  width: 150px;
+  height: 44px;
+  border-radius: var(--radius-control);
+}
+
+.settingsContent {
+  padding: 68px 72px 88px;
+}
+
+.settingsPageHeader {
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settingsTitle {
+  width: min(310px, 100%);
+  height: clamp(48px, 6vw, 72px);
+  margin-top: 14px;
+  border-radius: 12px;
+}
+
+.settingsDescription {
+  width: min(390px, 100%);
+  height: 24px;
+  margin-top: 17px;
+  border-radius: 8px;
+}
+
+.settingsSection {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(280px, 1fr);
+  gap: 32px;
+  padding: 30px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 1100px) {
+  .settingsSection {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 19px;
+    padding: 24px 0;
+  }
+}
+
+.settingsCopy {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 9px;
+}
+
+.settingsSectionNumber,
+.settingsSectionTitle {
+  height: 12px;
+  border-radius: 8px;
+}
+
+.settingsSectionNumber {
+  width: 130px;
+  height: 10px;
+}
+
+.settingsSectionTitle {
+  width: min(220px, 100%);
+  height: 21px;
+}
+
+.settingsSectionDescription {
+  display: grid;
+  width: min(100%, 360px);
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.settingsDescriptionLine,
+.settingsDescriptionShort {
+  height: 10px;
+  border-radius: 8px;
+}
+
+.settingsDescriptionLine {
+  width: 100%;
+}
+
+.settingsDescriptionShort {
+  width: 76%;
+}
+
+.settingsOptionList {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 10px;
+}
+
+.settingsOptionShort,
+.settingsOptionMedium {
+  height: 44px;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  border-radius: var(--radius-control);
+}
+
+.settingsOptionShort {
+  width: 132px;
+}
+
+.settingsOptionMedium {
+  width: 160px;
+}
+
+.settingsDataPanel {
+  display: grid;
+  align-content: start;
+  gap: 17px;
+}
+
+.settingsDataSummary {
+  display: grid;
+  gap: 7px;
+}
+
+.settingsDataCount,
+.settingsDataNote {
+  height: 12px;
+  border-radius: 8px;
+}
+
+.settingsDataCount {
+  width: 150px;
+}
+
+.settingsDataNote {
+  width: min(220px, 100%);
+  height: 10px;
+}
+
+.settingsDataActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.settingsDataButton {
+  width: 128px;
+  height: 42px;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  border-radius: var(--radius-control);
+}
+
+.settingsStartOptions {
+  display: grid;
+  gap: 9px;
+}
+
+.settingsStartOption {
+  display: flex;
+  min-height: 72px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  border-radius: var(--radius-control);
+}
+
+.settingsRadio {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  margin-top: 3px;
+  border: 1px solid var(--line);
+  background-color: var(--background);
+  border-radius: 50%;
+}
+
+.settingsStartCopy {
+  display: grid;
+  flex: 1;
+  gap: 7px;
+}
+
+.settingsStartTitle,
+.settingsStartDescription {
+  height: 10px;
+  border-radius: 8px;
+}
+
+.settingsStartTitle {
+  width: 132px;
+  height: 12px;
+}
+
+.settingsStartDescription {
+  width: min(100%, 220px);
+}
+
+.captureContent {
+  padding: 48px 72px 88px;
+}
+
+.captureBackLink,
+.projectBackLink {
+  display: block;
+  width: 172px;
+  height: 34px;
+  border-radius: var(--radius-control);
+}
+
+.captureLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.captureIntroPanel {
+  display: flex;
+  min-height: 550px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 36px;
+  padding: 36px;
+  background: var(--blue);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft);
+}
+
+.captureIntroCopy {
+  display: grid;
+  justify-items: start;
+}
+
+.captureEyebrow {
+  width: 104px;
+  height: 10px;
+  border-radius: 8px;
+}
+
+.captureTitle {
+  display: grid;
+  width: min(100%, 470px);
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.captureTitleLine,
+.captureTitleShort {
+  height: clamp(38px, 4.6vw, 58px);
+  border-radius: 9px;
+}
+
+.captureTitleLine {
+  width: 100%;
+}
+
+.captureTitleShort {
+  width: 74%;
+}
+
+.captureDescription {
+  display: grid;
+  width: min(100%, 390px);
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.captureDescriptionLine,
+.captureDescriptionShort {
+  height: 11px;
+  border-radius: 8px;
+}
+
+.captureDescriptionLine {
+  width: 100%;
+}
+
+.captureDescriptionShort {
+  width: 76%;
+}
+
+.captureStepNote {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid rgb(245 241 232 / 45%);
+}
+
+.captureStepNumber {
+  width: 70px;
+  height: 64px;
+  flex: 0 0 70px;
+  border-radius: 10px;
+}
+
+.captureStepCopy {
+  display: grid;
+  flex: 1;
+  gap: 9px;
+}
+
+.captureStepLabel,
+.captureStepDescription {
+  height: 10px;
+  border-radius: 8px;
+}
+
+.captureStepLabel {
+  width: 78px;
+}
+
+.captureStepDescription {
+  width: min(100%, 230px);
+}
+
+.captureForm {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft);
+}
+
+.captureFormHeading {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.captureFormEyebrow,
+.captureFormTitle,
+.captureFormDescription,
+.captureFieldLabel,
+.captureFieldLabelShort,
+.captureFieldHint,
+.captureSaveNote {
+  height: 11px;
+  border-radius: 8px;
+}
+
+.captureFormEyebrow {
+  width: 128px;
+}
+
+.captureFormTitle {
+  width: min(260px, 100%);
+  height: 25px;
+  margin-top: 1px;
+}
+
+.captureFormDescription {
+  width: min(220px, 100%);
+  height: 12px;
+}
+
+.captureFieldGroup {
+  display: grid;
+  gap: 9px;
+}
+
+.captureFieldLabel {
+  width: 112px;
+}
+
+.captureFieldLabelShort {
+  width: 138px;
+}
+
+.captureInput,
+.captureTextarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--background);
+  border-radius: var(--radius-control);
+}
+
+.captureInput {
+  height: 52px;
+}
+
+.captureTextarea {
+  height: 132px;
+}
+
+.captureFieldHint {
+  width: min(100%, 240px);
+  height: 10px;
+}
+
+.captureSaveArea {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 2px;
+}
+
+.captureSaveButton {
+  width: 126px;
+  height: 44px;
+  flex: 0 0 126px;
+  border-radius: var(--radius-control);
+}
+
+.captureSaveNote {
+  width: min(100%, 210px);
+  height: 10px;
+}
+
+.projectDetailsContent {
+  max-width: 1120px;
+  padding: 48px 64px 80px;
+}
+
+.projectBackLink {
+  width: 172px;
+  height: 36px;
+}
+
+.projectDetailsHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 30px;
+}
+
+.projectDetailsIntro {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+}
+
+.projectDetailsEyebrow,
+.projectSectionEyebrow {
+  width: 154px;
+  height: 10px;
+  border-radius: 8px;
+}
+
+.projectDetailsTitle {
+  width: min(460px, 100%);
+  height: clamp(38px, 5vw, 58px);
+  margin-top: 12px;
+  border-radius: 10px;
+}
+
+.projectDetailsDescription {
+  display: grid;
+  width: min(100%, 680px);
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.projectDetailsDescriptionLine,
+.projectDetailsDescriptionShort {
+  height: 11px;
+  border-radius: 8px;
+}
+
+.projectDetailsDescriptionLine {
+  width: 100%;
+}
+
+.projectDetailsDescriptionShort {
+  width: 73%;
+}
+
+.projectSavedLabel {
+  width: 154px;
+  height: 34px;
+  flex: 0 0 154px;
+  margin-top: 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+.projectUpdatedDate {
+  width: 146px;
+  height: 10px;
+  margin-top: 16px;
+  border-radius: 8px;
+}
+
+.projectDetailSection {
+  margin-top: 30px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: 0 3px 14px rgb(32 38 36 / 4%);
+}
+
+.projectSectionHeading {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.projectSectionTitle {
+  width: min(240px, 100%);
+  height: 22px;
+  border-radius: 8px;
+}
+
+.projectFeatureList {
+  display: grid;
+  gap: 9px;
+  padding-left: 20px;
+}
+
+.projectFeatureLine,
+.projectFeatureLineShort {
+  height: 11px;
+  border-radius: 8px;
+}
+
+.projectFeatureLine {
+  width: min(100%, 520px);
+}
+
+.projectFeatureLineShort {
+  width: min(76%, 390px);
+}
+
+.projectStackList {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.projectStackRow {
+  width: 100%;
+  height: 40px;
+  border-bottom: 1px solid var(--line);
+  background-color: transparent;
+}
+
+.projectActionButton {
+  width: 168px;
+  height: 44px;
+  margin-top: 28px;
+  border-radius: var(--radius-control);
+}
+
+.dashboardHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.dashboardHeading {
+  display: grid;
+  justify-items: start;
+}
+
+.dashboardEyebrow,
+.sectionEyebrow {
+  height: 10px;
+  border-radius: 8px;
+}
+
+.dashboardEyebrow {
+  width: 92px;
+}
+
+.dashboardTitle {
+  width: min(340px, 100%);
+  height: clamp(48px, 6vw, 72px);
+  margin-top: 14px;
+  border-radius: 12px;
+}
+
+.dashboardDescription {
+  width: min(390px, 100%);
+  height: 24px;
+  margin-top: 17px;
+  border-radius: 8px;
+}
+
+.createAction {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  padding-bottom: 3px;
+}
+
+.createButton {
+  width: 150px;
+  height: 44px;
+  border-radius: var(--radius-control);
+}
+
+.createNote {
+  width: 148px;
+  height: 10px;
+  border-radius: 8px;
+}
+
+.projectsSection {
+  margin-top: 64px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sectionHeading {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.sectionEyebrow {
+  width: 130px;
+}
+
+.sectionTitle {
+  width: 196px;
+  height: 29px;
+  border-radius: 8px;
+}
+
+.projectCount {
+  width: 76px;
+  height: 30px;
+  border-radius: 3px;
+}
+
+.projectCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.projectCard {
+  display: flex;
+  min-width: 0;
+  min-height: 205px;
+  flex-direction: column;
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: 0 3px 12px rgb(32 38 36 / 4%);
+}
+
+.projectType {
+  width: 92px;
+  height: 9px;
+  border-radius: 8px;
+}
+
+.projectTitle {
+  width: 72%;
+  height: 22px;
+  margin-top: 12px;
+  border-radius: 8px;
+}
+
+.projectBrief {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.projectBriefLine,
+.projectBriefLineShort {
+  height: 10px;
+  border-radius: 8px;
+}
+
+.projectBriefLine {
+  width: 100%;
+}
+
+.projectBriefLineShort {
+  width: 68%;
+}
+
+.projectFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.projectDate {
+  width: 94px;
+  height: 10px;
+  border-radius: 8px;
+}
+
+.projectAction {
+  width: 94px;
+  height: 10px;
+  border-radius: 8px;
+}
+
+.discoveryContent {
+  padding: 48px 72px 88px;
+}
+
+.backLink {
+  display: block;
+  width: 172px;
+  height: 34px;
+  border-radius: var(--radius-control);
+}
+
+.discoveryExperience {
+  display: grid;
+  gap: 30px;
+  margin-top: 20px;
+}
+
+.discoveryHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(270px, 0.85fr);
+  align-items: center;
+  gap: 18px 28px;
+}
+
+.discoveryIntro {
+  display: grid;
+  justify-items: start;
+}
+
+.discoveryEyebrow {
+  width: 204px;
+  height: 10px;
+  border-radius: 8px;
+}
+
+.discoveryTitle {
+  display: grid;
+  gap: 7px;
+  width: min(100%, 520px);
+  margin-top: 12px;
+}
+
+.discoveryTitle::before,
+.discoveryTitle::after {
+  display: block;
+  height: clamp(38px, 4.8vw, 58px);
+  border-radius: 10px;
+  background: var(--skeleton-background);
+  background-image: var(--skeleton-shimmer);
+  background-size: 220% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+  content: "";
+}
+
+.discoveryTitle::after {
+  width: 78%;
+}
+
+.discoveryDescription {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 570px);
+  margin-top: 12px;
+}
+
+.discoveryDescriptionLine,
+.discoveryDescriptionShort {
+  height: 11px;
+  border-radius: 8px;
+}
+
+.discoveryDescriptionLine {
+  width: 100%;
+}
+
+.discoveryDescriptionShort {
+  width: 76%;
+}
+
+.aiShowcase {
+  min-width: 0;
+  padding: 17px 18px 14px;
+  border: 1px solid color-mix(in srgb, var(--teal) 28%, var(--line));
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 8%);
+}
+
+.aiShowcaseTop {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.aiOrb {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  border-radius: 50%;
+}
+
+.aiEngineCopy {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.aiShowcaseLabel {
+  width: 124px;
+  height: 9px;
+  border-radius: 8px;
+}
+
+.aiShowcaseStatus {
+  width: min(180px, 100%);
+  height: 12px;
+  border-radius: 8px;
+}
+
+.aiStageButtons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.aiStageButton {
+  height: 44px;
+  border-radius: var(--radius-control);
+}
+
+.aiStageDescription {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 54px;
+  margin-top: 12px;
+  padding: 10px 2px 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+}
+
+.aiStageTitle {
+  width: 140px;
+  height: 11px;
+  border-radius: 8px;
+}
+
+.aiStageText {
+  width: min(100%, 260px);
+  height: 10px;
+  border-radius: 8px;
+}
+
+.memoryNote {
+  width: min(100%, 232px);
+  height: 39px;
+  grid-column: 2;
+  justify-self: end;
+  border-radius: 4px;
+}
+
+.wizard {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft);
+}
+
+.question {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 36px 44px 32px;
+}
+
+.questionEyebrow {
+  width: 128px;
+  height: 10px;
+  border-radius: 8px;
+}
+
+.questionTitle {
+  width: min(100%, 480px);
+  height: 39px;
+  margin-top: 9px;
+  border-radius: 9px;
+}
+
+.questionDescription {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 640px);
+  margin-top: 9px;
+}
+
+.questionDescriptionLine,
+.questionDescriptionShort {
+  height: 11px;
+  border-radius: 8px;
+}
+
+.questionDescriptionLine {
+  width: 100%;
+}
+
+.questionDescriptionShort {
+  width: 74%;
+}
+
+.formField {
+  display: grid;
+  gap: 7px;
+  margin-top: 20px;
+}
+
+.fieldLabel {
+  width: 122px;
+  height: 11px;
+  border-radius: 8px;
+}
+
+.textInput {
+  width: 100%;
+  height: 43px;
+  border: 1px solid var(--line);
+  background: var(--background);
+  border-radius: var(--radius-control);
+}
+
+.textarea {
+  width: 100%;
+  height: 82px;
+  border: 1px solid var(--line);
+  background: var(--background);
+  border-radius: var(--radius-control);
+}
+
+.privacyNote {
+  width: 100%;
+  height: 66px;
+  margin-top: 12px;
+  border-left: 3px solid var(--teal);
+}
+
+.generateButton {
+  width: 252px;
+  height: 44px;
+  margin-top: 10px;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-soft);
+}
+
+.shimmer {
+  background-color: var(--skeleton-background);
+  background-image: var(--skeleton-shimmer);
+  background-size: 220% 100%;
+  animation: shimmer 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.captureShimmer {
+  background-color: rgb(245 241 232 / 18%);
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgb(245 241 232 / 26%) 45%,
+    transparent 70%
+  );
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+@media (max-width: 1100px) {
+  .discoveryHeader {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .aiShowcase {
+    width: 100%;
+    max-width: 620px;
+  }
+
+  .memoryNote {
+    grid-column: 1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 1050px) {
+  .dashboardContent,
+  .discoveryContent,
+  .projectsPageContent,
+  .captureContent {
+    padding-right: 44px;
+    padding-left: 44px;
+  }
+
+  .projectCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .captureLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .captureIntroPanel {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .frame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .sidebar {
+    min-height: 72px;
+    padding: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sidebarInner {
+    position: static;
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding: 18px 20px;
+  }
+
+  .sidebarHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .menuButton {
+    display: block;
+    width: 96px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+  }
+
+  .sidebarContent {
+    display: none;
+  }
+
+  .dashboardContent {
+    padding: 42px 28px 64px;
+  }
+
+  .projectsPageContent,
+  .settingsContent {
+    padding: 42px 28px 64px;
+  }
+
+  .captureContent {
+    padding: 34px 28px 64px;
+  }
+
+  .projectDetailsContent {
+    padding: 36px 28px 60px;
+  }
+
+  .dashboardHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .createAction {
+    justify-items: start;
+  }
+
+  .projectsSection {
+    margin-top: 58px;
+  }
+
+  .projectsPageHeader {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .captureIntroPanel {
+    padding: 28px;
+  }
+
+  .captureForm {
+    padding: 28px;
+  }
+
+  .projectDetailsHeader {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .projectCard {
+    min-height: 180px;
+    padding: 20px;
+  }
+
+  .discoveryContent {
+    padding: 34px 28px 64px;
+  }
+
+  .discoveryExperience {
+    gap: 22px;
+  }
+
+  .question {
+    padding: 28px 24px 24px;
+  }
+}
+
+@media (max-width: 540px) {
+  .dashboardContent,
+  .discoveryContent,
+  .captureContent,
+  .projectDetailsContent {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .dashboardTitle {
+    height: 48px;
+  }
+
+  .dashboardDescription {
+    width: min(100%, 300px);
+    height: 22px;
+  }
+
+  .sectionTitle {
+    width: 160px;
+    height: 25px;
+  }
+
+  .question {
+    padding: 24px 18px 112px;
+  }
+
+  .privacyNote {
+    height: 80px;
+  }
+
+  .generateButton {
+    width: 100%;
+  }
+
+  .captureLayout {
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .captureIntroPanel {
+    gap: 28px;
+    padding: 24px;
+  }
+
+  .captureForm {
+    gap: 20px;
+    padding: 22px;
+  }
+
+  .captureSaveArea {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .projectDetailSection {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboardContent {
+    padding-top: 36px;
+    padding-bottom: 52px;
+  }
+
+  .captureContent,
+  .projectDetailsContent {
+    padding-top: 28px;
+    padding-bottom: 52px;
+  }
+
+  .projectsPageContent,
+  .settingsContent {
+    padding: 36px 20px 52px;
+  }
+
+  .discoveryContent {
+    padding-top: 28px;
+    padding-bottom: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer,
+  .captureShimmer,
+  .discoveryTitle::before,
+  .discoveryTitle::after {
+    animation: none;
+  }
+}

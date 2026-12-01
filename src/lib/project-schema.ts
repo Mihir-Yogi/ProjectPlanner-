@@ -2,6 +2,7 @@ export type SavedProject = {
   id: string;
   title: string;
   brief: string;
+  status?: "draft" | "planned";
   mode: "idea" | "client";
   projectType: string;
   businessType: string | null;
@@ -61,6 +62,9 @@ export function isSavedProjectDraft(
   return (
     isString(value.title, 240) &&
     isString(value.brief, 20000) &&
+    (value.status === undefined ||
+      value.status === "draft" ||
+      value.status === "planned") &&
     (value.mode === "idea" || value.mode === "client") &&
     isString(value.projectType, 200) &&
     (value.businessType === null || isString(value.businessType, 200)) &&
@@ -98,6 +102,7 @@ export function normalizeProjectDraft(
   return {
     title: project.title,
     brief: project.brief,
+    status: project.status ?? "planned",
     mode: project.mode,
     projectType: project.projectType,
     businessType: project.businessType,

@@ -104,6 +104,21 @@ export async function saveSyncedProject(
   return body.project;
 }
 
+export async function deleteSyncedProject(projectId: string): Promise<void> {
+  const response = await fetch(
+    `/api/projects/${encodeURIComponent(projectId)}`,
+    { method: "DELETE" },
+  );
+  const body = await readApiResponse(
+    response,
+    "Your project could not be deleted from your account.",
+  );
+
+  if (!isRecord(body) || body.deleted !== true) {
+    throw new Error("The project service returned an invalid delete response.");
+  }
+}
+
 export async function importGuestProjects(): Promise<GuestImportResult> {
   const projects = getSavedProjects();
   if (projects.length === 0) {

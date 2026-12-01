@@ -3,12 +3,15 @@
 import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ProjectCardsLoading } from "@/components/workspace-loading";
 import {
+  deleteSavedProject,
   getSavedProjects,
   PROJECTS_CHANGED_EVENT,
   type SavedProject,
 } from "@/lib/project-storage";
 import {
+  deleteSyncedProject,
   getSyncedProjects,
   importGuestProjects,
 } from "@/lib/project-sync";
@@ -33,6 +36,14 @@ export function DashboardProjects({
   const [importing, setImporting] = useState(false);
   const [importStatus, setImportStatus] = useState("");
   const [importError, setImportError] = useState("");
+  const [projectPendingDelete, setProjectPendingDelete] = useState<
+    string | null
+  >(null);
+  const [deletingProjectId, setDeletingProjectId] = useState<string | null>(
+    null,
+  );
+  const [deleteStatus, setDeleteStatus] = useState("");
+  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
     if (!isLoaded) {
@@ -148,6 +159,38 @@ export function DashboardProjects({
     }
   }
 
+  async function handleDeleteProject(projectId: string) {
+    if (!isLoaded || deletingProjectId) {
+      return;
+    }
+
+    setDeletingProjectId(projectId);
+    setDeleteStatus("");
+    setDeleteError("");
+
+    try {
+      if (isSignedIn) {
+        await deleteSyncedProject(projectId);
+      } else if (!deleteSavedProject(projectId)) {
+        throw new Error("This project no longer exists.");
+      }
+
+      setProjects((current) =>
+        current ? current.filter((project) => project.id !== projectId) : null,
+      );
+      setProjectPendingDelete(null);
+      setDeleteStatus("Project deleted.");
+    } catch (deleteFailure) {
+      setDeleteError(
+        deleteFailure instanceof Error
+          ? deleteFailure.message
+          : "The project could not be deleted.",
+      );
+    } finally {
+      setDeletingProjectId(null);
+    }
+  }
+
   const projectCount = projects?.length ?? 0;
 
   return (
@@ -206,40 +249,119 @@ export function DashboardProjects({
           {importError}
         </p>
       )}
+      {deleteStatus && (
+        <p className={styles.projectsStatus} role="status">
+          {deleteStatus}
+        </p>
+      )}
+      {deleteError && (
+        <p className={styles.projectsError} role="alert">
+          {deleteError}
+        </p>
+      )}
 
       {error ? (
         <p className={styles.projectsError} role="alert">
           {error}
         </p>
       ) : projects === null ? (
-        <p className={styles.projectsLoading} role="status">
-          Loading your saved projects…
-        </p>
+        <ProjectCardsLoading />
       ) : projects.length > 0 ? (
         <ul className={styles.savedProjectsList}>
-          {projects.map((project) => (
-            <li key={project.id}>
-              <Link
-                className={styles.savedProjectCard}
-                href={`/projects/${project.id}`}
-              >
-                <span className={styles.savedProjectType}>
-                  {project.mode === "client" ? "Client project" : "Personal idea"}
-                </span>
-                <h3>{project.title}</h3>
-                <p className={styles.savedProjectBrief}>{project.brief}</p>
-                <span className={styles.savedProjectFooter}>
-                  Updated{" "}
-                  {new Intl.DateTimeFormat(undefined, {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  }).format(new Date(project.updatedAt))}
-                  <span aria-hidden="true">Open project →</span>
-                </span>
-              </Link>
-            </li>
-          ))}
+          {projects.map((project) => {
+            const isDraft = project.status === "draft";
+            const projectHref = isDraft
+              ? `/projects/new/discovery?draftId=${encodeURIComponent(project.id)}`
+              : `/projects/${project.id}`;
+
+            return (
+              <li className={styles.savedProjectItem} key={project.id}>
+                <Link className={styles.savedProjectCard} href={projectHref}>
+                  <span className={styles.savedProjectType}>
+                    {isDraft
+                      ? "Quick draft"
+                      : project.mode === "client"
+                        ? "Client project"
+                        : "Personal idea"}
+                  </span>
+                  <h3>{project.title}</h3>
+                  <p className={styles.savedProjectBrief}>
+                    {project.brief ||
+                      (isDraft
+                        ? "Quick idea saved. Continue planning when you’re ready."
+                        : "")}
+                  </p>
+                  <span className={styles.savedProjectFooter}>
+                    {isDraft
+                      ? "Pending"
+                      : `Updated ${new Intl.DateTimeFormat(undefined, {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        }).format(new Date(project.updatedAt))}`}
+                    <span aria-hidden="true">
+                      {isDraft ? "Continue planning →" : "Open project →"}
+                    </span>
+                  </span>
+                </Link>
+                {projectPendingDelete === project.id ? (
+                  <div
+                    className={styles.deleteProjectConfirmation}
+                    role="group"
+                    aria-label={`Confirm deleting ${project.title}`}
+                  >
+                    <p>This cannot be undone.</p>
+                    <button
+                      className={styles.confirmDeleteButton}
+                      type="button"
+                      onClick={() => void handleDeleteProject(project.id)}
+                      disabled={deletingProjectId !== null}
+                    >
+                      {deletingProjectId === project.id
+                        ? "Deleting..."
+                        : "Delete project"}
+                    </button>
+                    <button
+                      className={styles.cancelDeleteButton}
+                      type="button"
+                      onClick={() => {
+                        setProjectPendingDelete(null);
+                        setDeleteError("");
+                      }}
+                      disabled={deletingProjectId !== null}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    className={styles.deleteProjectButton}
+                    type="button"
+                    onClick={() => {
+                      setProjectPendingDelete(project.id);
+                      setDeleteStatus("");
+                      setDeleteError("");
+                    }}
+                    disabled={deletingProjectId !== null}
+                    aria-label={`Delete ${project.title}`}
+                    title="Delete project"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="1.7"
+                    >
+                      <path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                    </svg>
+                  </button>
+                )}
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <div className={styles.emptyState}>
