@@ -1,5 +1,5 @@
 import { clerkClient } from "@clerk/nextjs/server";
-import { getAdminUserIds } from "@/lib/admin-access";
+import { isAdminUserId, getRootAdminUserIds } from "@/lib/admin-access";
 import { requireAdminApi, requireSameOrigin } from "@/lib/admin-api-utils";
 import {
   finishAdminAction,
@@ -31,10 +31,24 @@ export async function PATCH(request: Request, { params }: UserRouteContext) {
     return projectApiResponse({ error: "The user ID is invalid." }, 400);
   }
 
-  if (getAdminUserIds().has(userId)) {
+  if (getRootAdminUserIds().has(userId)) {
     return projectApiResponse(
-      { error: "Admin accounts cannot be suspended from this page." },
+      { error: "Root admin accounts cannot be suspended from this page." },
       400,
+    );
+  }
+  try {
+    if (await isAdminUserId(userId)) {
+      return projectApiResponse(
+        { error: "Admin accounts cannot be suspended from this page." },
+        400,
+      );
+    }
+  } catch (error) {
+    console.error("Could not verify the selected user's admin role.", error);
+    return projectApiResponse(
+      { error: "The account action is unavailable because its role could not be verified." },
+      503,
     );
   }
 

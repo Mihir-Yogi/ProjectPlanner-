@@ -2,7 +2,10 @@ import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getAdminUserIds } from "@/lib/admin-access";
+import {
+  getRootAdminUserIds,
+  isAdminUserId,
+} from "@/lib/admin-access";
 import { AdminDashboard } from "./admin-dashboard";
 import styles from "./admin.module.css";
 
@@ -26,8 +29,8 @@ async function AdminAccessGate() {
     redirect("/sign-in?redirect_url=/admin");
   }
 
-  const adminUserIds = getAdminUserIds();
-  if (adminUserIds.size === 0) {
+  const rootAdminUserIds = getRootAdminUserIds();
+  if (rootAdminUserIds.size === 0) {
     return (
       <main className={styles.setupPage}>
         <div className={styles.setupCard}>
@@ -52,9 +55,12 @@ async function AdminAccessGate() {
     );
   }
 
-  if (!adminUserIds.has(userId)) {
+  const isAdmin = rootAdminUserIds.has(userId)
+    ? true
+    : await isAdminUserId(userId);
+  if (!isAdmin) {
     notFound();
   }
 
-  return <AdminDashboard />;
+  return <AdminDashboard isRootAdmin={rootAdminUserIds.has(userId)} />;
 }

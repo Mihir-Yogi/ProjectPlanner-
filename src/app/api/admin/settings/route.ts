@@ -17,7 +17,10 @@ export async function GET() {
   }
 
   try {
-    return projectApiResponse({ settings: await getSiteSettings() });
+    return projectApiResponse({
+      settings: await getSiteSettings(),
+      aiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+    });
   } catch (error) {
     console.error("Could not load admin site settings.", error);
     return projectApiResponse(
@@ -94,5 +97,8 @@ export async function PUT(request: Request) {
     );
   }
 
-  return projectApiResponse({ settings });
+  return projectApiResponse({
+    settings,
+    aiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
+  });
 }

@@ -5,10 +5,10 @@
 }
 
 .pageHeader {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(270px, 0.85fr);
+  align-items: center;
+  gap: 18px 28px;
 }
 
 .eyebrow,
@@ -43,10 +43,320 @@
   line-height: 1.65;
 }
 
+.aiShowcase {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  padding: 17px 18px 14px;
+  border: 1px solid color-mix(in srgb, var(--teal) 28%, var(--line));
+  background:
+    radial-gradient(
+      ellipse at 88% 5%,
+      color-mix(in srgb, var(--blue) 16%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--surface) 96%, var(--teal)),
+      var(--surface) 72%
+    );
+  border-radius: var(--radius-card);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 12%);
+  isolation: isolate;
+  animation: aiShowcaseEnter 560ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.aiShowcase::after {
+  position: absolute;
+  z-index: -1;
+  right: -44px;
+  bottom: -96px;
+  width: 210px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--teal) 13%, transparent),
+    transparent 70%
+  );
+  content: "";
+  pointer-events: none;
+}
+
+.aiShowcaseTop {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.aiOrb {
+  position: relative;
+  display: grid;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  place-items: center;
+}
+
+.aiOrb::before {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid color-mix(in srgb, var(--teal) 22%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    color-mix(in srgb, var(--teal) 24%, transparent),
+    color-mix(in srgb, var(--blue) 10%, transparent) 55%,
+    transparent 76%
+  );
+  box-shadow: 0 0 24px color-mix(in srgb, var(--teal) 13%, transparent);
+  content: "";
+  animation: aiOrbBreathe 3.2s ease-in-out infinite;
+}
+
+.aiOrbRing {
+  position: absolute;
+  inset: 1px;
+  border: 1px solid color-mix(in srgb, var(--teal) 30%, transparent);
+  border-radius: 50%;
+  animation: aiOrbRotate 12s linear infinite;
+}
+
+.aiOrbRing::before {
+  position: absolute;
+  top: 5px;
+  left: 8px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--surface);
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--teal) 70%, transparent);
+  content: "";
+}
+
+.aiOrbCore {
+  width: 19px;
+  height: 19px;
+  border: 1px solid color-mix(in srgb, var(--teal) 65%, white);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    white,
+    var(--teal) 34%,
+    color-mix(in srgb, var(--blue) 78%, var(--teal))
+  );
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--teal) 72%, transparent),
+    0 0 25px color-mix(in srgb, var(--blue) 28%, transparent);
+  animation: aiCorePulse 2.4s ease-in-out infinite;
+}
+
+.aiOrbSpark {
+  position: absolute;
+  right: 3px;
+  bottom: 8px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--blue) 76%, transparent);
+  animation: aiSparkle 2s ease-in-out infinite;
+}
+
+.aiOrbWorking .aiOrbRing {
+  animation-duration: 3s;
+}
+
+.aiOrbWorking .aiOrbCore,
+.aiOrbWorking::before {
+  animation-duration: 900ms;
+}
+
+.aiEngineCopy {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.aiShowcaseLabel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-family: var(--font-ibm-plex-mono), monospace;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.85px;
+}
+
+.aiLiveDot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--teal) 65%, transparent);
+}
+
+.aiLiveDotWorking {
+  animation: aiLivePulse 900ms ease-in-out infinite alternate;
+}
+
+.aiShowcaseStatus {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+}
+
+.aiStageButtons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.aiStageButton {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 5px;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--background) 48%, transparent);
+  color: var(--muted);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.aiStageButton:hover {
+  border-color: color-mix(in srgb, var(--teal) 45%, var(--line));
+  color: var(--foreground);
+  transform: translateY(-2px);
+}
+
+.aiStageButton:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.aiStageButton > span:last-child {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.aiStageMarker {
+  color: var(--muted);
+  font-family: var(--font-ibm-plex-mono), monospace;
+  font-size: 9px;
+}
+
+.aiStageSelected {
+  border-color: color-mix(in srgb, var(--teal) 42%, var(--line));
+  background: color-mix(in srgb, var(--teal) 9%, var(--surface));
+  color: var(--foreground);
+}
+
+.aiStageSelected .aiStageMarker,
+.aiStageComplete .aiStageMarker {
+  color: var(--teal);
+}
+
+.aiStageDescription {
+  min-height: 54px;
+  margin-top: 12px;
+  padding: 10px 2px 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  animation: aiStageReveal 220ms ease-out both;
+}
+
+.aiStageTitle {
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.aiStageDescription > p:last-child {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@keyframes aiShowcaseEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aiOrbBreathe {
+  50% {
+    transform: scale(1.09);
+    opacity: 0.7;
+  }
+}
+
+@keyframes aiOrbRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes aiCorePulse {
+  50% {
+    transform: scale(0.82);
+    filter: brightness(1.18);
+  }
+}
+
+@keyframes aiSparkle {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes aiLivePulse {
+  to {
+    opacity: 0.35;
+    transform: scale(0.78);
+  }
+}
+
+@keyframes aiStageReveal {
+  from {
+    opacity: 0.4;
+    transform: translateY(3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .memoryNote {
   display: flex;
-  min-width: max-content;
+  grid-column: 2;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
+  justify-self: end;
   gap: 9px;
   padding: 11px 13px;
   border: 1px solid var(--line);
@@ -533,6 +843,284 @@
   padding: 36px 44px 32px;
 }
 
+.aiAssist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  margin-top: 24px;
+  padding: 17px;
+  border: 1px solid color-mix(in srgb, var(--teal) 35%, var(--line));
+  background: color-mix(in srgb, var(--teal) 5%, var(--surface));
+  border-radius: var(--radius-control);
+}
+
+.aiAssist > .aiPending {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.aiAssist h3,
+.aiSuggestion h3 {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.aiAssist p:last-child {
+  max-width: 600px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.aiUsageNote,
+.aiError,
+.aiPending {
+  margin-top: 10px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.aiPending {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.aiSpinner {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border: 2px solid color-mix(in srgb, var(--teal) 30%, transparent);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: aiSpin 800ms linear infinite;
+}
+
+@keyframes aiSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aiSpinner {
+    animation: none;
+  }
+}
+
+.aiUsageNote {
+  color: var(--muted);
+}
+
+.aiCreditStatus {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+
+.aiCreditPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 20px;
+  margin: 20px 28px 0;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--yellow) 48%, var(--line));
+  background: color-mix(in srgb, var(--yellow) 8%, var(--surface));
+  border-radius: var(--radius-control);
+}
+
+.aiCreditPanel h2 {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.aiCreditPanel > div > p:last-child {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.aiCreditPanel > .aiError {
+  grid-column: 1 / -1;
+}
+
+.aiInlineButton {
+  margin-left: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--teal);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.aiError {
+  color: var(--coral-text);
+}
+
+.projectIntroFields {
+  display: grid;
+  gap: 5px;
+  margin-top: 24px;
+}
+
+.aiPrivacyNote {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--teal);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.projectIntroFields > .continueButton {
+  justify-self: start;
+  margin-top: 10px;
+}
+
+.aiSuggestion {
+  margin-top: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-control);
+}
+
+.aiSuggestion dl {
+  display: grid;
+  gap: 13px;
+  margin-top: 16px;
+}
+
+.aiSuggestion dl div {
+  display: grid;
+  gap: 5px;
+}
+
+.aiSuggestion dt {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.aiSuggestion dd {
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.aiSuggestion dd ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.aiSuggestionActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 17px;
+}
+
+.chatPanel {
+  display: grid;
+  gap: 14px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.chatHeader h3 {
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.chatHeader p:last-child {
+  max-width: 620px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.chatTranscript {
+  display: grid;
+  max-height: 420px;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--background);
+  border-radius: var(--radius-control);
+}
+
+.chatEmpty {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.chatUserMessage,
+.chatAssistantMessage {
+  max-width: 88%;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+.chatUserMessage {
+  justify-self: end;
+  border-color: color-mix(in srgb, var(--blue) 35%, var(--line));
+  background: color-mix(in srgb, var(--blue) 7%, var(--surface));
+}
+
+.chatAssistantMessage {
+  justify-self: start;
+  background: var(--surface);
+}
+
+.chatUserMessage span,
+.chatAssistantMessage span {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.chatUserMessage p,
+.chatAssistantMessage p {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chatForm {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.chatForm .planField {
+  width: 100%;
+  margin-top: 0;
+}
+
 .planHeader,
 .planSectionHeading {
   display: flex;
@@ -708,15 +1296,21 @@
   line-height: 1.5;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .pageHeader {
+    grid-template-columns: minmax(0, 1fr);
     align-items: flex-start;
-    flex-direction: column;
     gap: 16px;
   }
 
+  .aiShowcase {
+    width: 100%;
+    max-width: 620px;
+  }
+
   .memoryNote {
-    min-width: 0;
+    grid-column: 1;
+    justify-self: start;
   }
 }
 
@@ -799,6 +1393,29 @@
     gap: 10px;
   }
 
+  .aiAssist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aiCreditPanel {
+    grid-template-columns: minmax(0, 1fr);
+    margin-right: 18px;
+    margin-left: 18px;
+  }
+
+  .aiAssist .secondaryButton {
+    width: 100%;
+  }
+
+  .projectIntroFields > .continueButton {
+    width: 100%;
+  }
+
+  .chatUserMessage,
+  .chatAssistantMessage {
+    max-width: 100%;
+  }
+
   .planSectionHeading {
     align-items: flex-start;
     flex-direction: column;
@@ -843,5 +1460,21 @@
     min-height: 48px;
     flex: 1;
     max-width: 280px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aiShowcase,
+  .aiOrb::before,
+  .aiOrbRing,
+  .aiOrbCore,
+  .aiOrbSpark,
+  .aiLiveDotWorking,
+  .aiStageDescription {
+    animation: none;
+  }
+
+  .aiStageButton {
+    transition: none;
   }
 }

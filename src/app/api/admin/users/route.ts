@@ -1,5 +1,5 @@
 import { clerkClient } from "@clerk/nextjs/server";
-import { getAdminUserIds } from "@/lib/admin-access";
+import { getAllAdminUserIds } from "@/lib/admin-access";
 import { requireAdminApi } from "@/lib/admin-api-utils";
 import { recordAdminAction } from "@/lib/admin-audit";
 import { projectApiResponse } from "@/lib/project-api-utils";
@@ -24,6 +24,7 @@ export async function GET(request: Request) {
       limit: PAGE_SIZE,
       offset: Number(rawOffset),
     });
+    const adminUserIds = await getAllAdminUserIds();
 
     await recordAdminAction(access.userId, "list_users");
 
@@ -37,7 +38,7 @@ export async function GET(request: Request) {
           "Unnamed account",
         email: user.primaryEmailAddress?.emailAddress ?? "",
         banned: user.banned,
-        isAdmin: getAdminUserIds().has(user.id),
+        isAdmin: adminUserIds.has(user.id),
         createdAt: new Date(user.createdAt).toISOString(),
       })),
       totalCount,

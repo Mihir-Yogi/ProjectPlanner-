@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { Suspense, ViewTransition } from "react";
 import { auth } from "@clerk/nextjs/server";
-import { isAdminUserId } from "@/lib/admin-access";
+import {
+  isAdminUserId,
+  isRootAdminUserId,
+} from "@/lib/admin-access";
 import { getSiteSettingsOrDefault } from "@/lib/site-settings";
 import { WorkspaceSidebar, type WorkspacePage } from "./workspace-sidebar";
 import styles from "./workspace-shell.module.css";
@@ -33,13 +36,21 @@ async function WorkspaceShellContent({
     auth(),
     getSiteSettingsOrDefault(),
   ]);
+  let isAdmin = userId !== null && isRootAdminUserId(userId);
+  if (userId && !isAdmin) {
+    try {
+      isAdmin = await isAdminUserId(userId);
+    } catch (error) {
+      console.error("Could not resolve admin navigation access.", error);
+    }
+  }
 
   return (
     <div className={styles.appFrame}>
       <aside className={styles.sidebar}>
         <WorkspaceSidebar
           activePage={activePage}
-          isAdmin={isAdminUserId(userId)}
+          isAdmin={isAdmin}
           brandName={siteSettings.settings.brandName}
           tagline={siteSettings.settings.tagline}
           signupsEnabled={siteSettings.settings.signupsEnabled}

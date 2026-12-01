@@ -590,11 +590,106 @@
   overflow-wrap: anywhere;
 }
 
+.aiCreditRequestList {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.aiCreditRequest {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--background);
+  border-radius: var(--radius-card);
+}
+
+.aiCreditRequestHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.aiCreditRequestHeader strong {
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.aiCreditRequestHeader p,
+.aiCreditRequestHeader time,
+.aiCreditRequestMeta {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.aiCreditRequestHeader p {
+  margin-top: 4px;
+}
+
+.aiCreditRequestHeader time {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.aiCreditControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.aiCreditAmount {
+  display: grid;
+  grid-template-columns: minmax(150px, auto) minmax(140px, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.aiCreditAmount select,
+.aiCreditAmount input {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--foreground);
+  border-radius: var(--radius-control);
+  font: inherit;
+}
+
 .settingsForm {
   display: grid;
   gap: 20px;
   max-width: 720px;
   margin-top: 22px;
+}
+
+.adminRoleForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+  max-width: 820px;
+  margin: 22px 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--background);
+  border-radius: var(--radius-card);
+}
+
+.adminRoleForm .textField input {
+  font-family: var(--font-ibm-plex-mono), monospace;
 }
 
 .textField {
@@ -734,5 +829,34 @@
 
   .formFooter .primaryButton {
     width: 100%;
+  }
+
+  .adminRoleForm {
+    grid-template-columns: 1fr;
+  }
+
+  .adminRoleForm > .primaryButton {
+    width: 100%;
+  }
+
+  .aiCreditRequestHeader {
+    flex-direction: column;
+  }
+
+  .aiCreditRequestHeader time {
+    text-align: left;
+  }
+
+  .aiCreditControls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .aiCreditAmount {
+    grid-template-columns: 1fr;
+  }
+
+  .aiCreditControls .rowActions {
+    flex-wrap: wrap;
   }
 }

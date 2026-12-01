@@ -9,6 +9,8 @@ export type SiteSettings = {
   tagline: string;
   signupsEnabled: boolean;
   guidedDiscoveryEnabled: boolean;
+  guestAiRequestsPerDay: number;
+  signedInAiRequestsPerDay: number;
 };
 
 type SiteSettingsDocument = SiteSettings & {
@@ -22,6 +24,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   tagline: "Turn the next good idea into a plan you can follow.",
   signupsEnabled: true,
   guidedDiscoveryEnabled: true,
+  guestAiRequestsPerDay: 10,
+  signedInAiRequestsPerDay: 20,
 };
 
 function getSettingsCollection(): Promise<Collection<SiteSettingsDocument>> {
@@ -40,6 +44,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
         tagline: 1,
         signupsEnabled: 1,
         guidedDiscoveryEnabled: 1,
+        guestAiRequestsPerDay: 1,
+        signedInAiRequestsPerDay: 1,
       },
     },
   );
@@ -78,6 +84,12 @@ export function parseSiteSettings(value: unknown): SiteSettings | null {
     return null;
   }
 
+  const guestAiRequestsPerDay =
+    value.guestAiRequestsPerDay ?? DEFAULT_SITE_SETTINGS.guestAiRequestsPerDay;
+  const signedInAiRequestsPerDay =
+    value.signedInAiRequestsPerDay ??
+    DEFAULT_SITE_SETTINGS.signedInAiRequestsPerDay;
+
   if (
     typeof value.brandName !== "string" ||
     value.brandName.trim().length === 0 ||
@@ -86,7 +98,9 @@ export function parseSiteSettings(value: unknown): SiteSettings | null {
     value.tagline.trim().length === 0 ||
     value.tagline.trim().length > 180 ||
     typeof value.signupsEnabled !== "boolean" ||
-    typeof value.guidedDiscoveryEnabled !== "boolean"
+    typeof value.guidedDiscoveryEnabled !== "boolean" ||
+    !isValidAiDailyLimit(guestAiRequestsPerDay) ||
+    !isValidAiDailyLimit(signedInAiRequestsPerDay)
   ) {
     return null;
   }
@@ -96,7 +110,18 @@ export function parseSiteSettings(value: unknown): SiteSettings | null {
     tagline: value.tagline.trim(),
     signupsEnabled: value.signupsEnabled,
     guidedDiscoveryEnabled: value.guidedDiscoveryEnabled,
+    guestAiRequestsPerDay,
+    signedInAiRequestsPerDay,
   };
+}
+
+function isValidAiDailyLimit(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= 100
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

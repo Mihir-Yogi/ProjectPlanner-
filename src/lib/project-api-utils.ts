@@ -48,3 +48,12 @@ export function projectApiResponse(
     },
   });
 }
+
+export function requireSameOrigin(request: Request): Response | null {
+  const origin = request.headers.get("origin");
+  if (!origin || origin !== new URL(request.url).origin) {
+    return projectApiResponse({ error: "This request origin is not allowed." }, 403);
+  }
+
+  return null;
+}
