@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
+import { useHasHydrated } from "@/lib/use-has-hydrated";
 import styles from "./workspace-loading.module.css";
 
 type WorkspaceLoadingProps = {
@@ -11,7 +12,8 @@ type WorkspaceLoadingProps = {
     | "settings"
     | "projects"
     | "capture"
-    | "project";
+    | "project"
+    | "showcase";
   includeShell?: boolean;
   showBackLink?: boolean;
 };
@@ -96,13 +98,17 @@ export function WorkspaceSidebarLoading({
             </div>
             <div
               className={`${styles.navigationItem} ${
+                variant === "showcase" ? styles.activeNavigationItem : ""
+              }`}
+            >
+              <SkeletonBar className={styles.navigationTextShowcase} />
+            </div>
+            <div
+              className={`${styles.navigationItem} ${
                 variant === "settings" ? styles.activeNavigationItem : ""
               }`}
             >
               <SkeletonBar className={styles.navigationTextSettings} />
-            </div>
-            <div className={styles.navigationItem}>
-              <SkeletonBar className={styles.navigationTextTemplates} />
             </div>
           </nav>
           <div className={styles.accountActions}>
@@ -134,6 +140,25 @@ function DashboardSkeleton() {
           <SkeletonBar className={styles.createNote} />
         </div>
       </header>
+
+      <section
+        className={styles.dashboardSnapshotSkeleton}
+        aria-label="Loading workspace overview"
+      >
+        <div className={styles.snapshotSkeletonHeading}>
+          <SkeletonBar className={styles.sectionEyebrow} />
+          <SkeletonBar className={styles.snapshotSkeletonTitle} />
+        </div>
+        <div className={styles.snapshotSkeletonGrid}>
+          {["first", "second", "third"].map((card) => (
+            <div className={styles.snapshotSkeletonCard} key={card}>
+              <SkeletonBar className={styles.snapshotSkeletonLabel} />
+              <SkeletonBar className={styles.snapshotSkeletonMetric} />
+              <SkeletonBar className={styles.snapshotSkeletonDescription} />
+            </div>
+          ))}
+        </div>
+      </section>
 
       <section className={styles.projectsSection}>
         <div className={styles.sectionHeader}>
@@ -413,6 +438,16 @@ function DiscoverySkeleton({ showBackLink }: { showBackLink: boolean }) {
             <SkeletonBar className={styles.fieldLabel} />
             <SkeletonBar className={styles.textarea} />
           </div>
+          <div className={styles.formField}>
+            <SkeletonBar className={styles.fieldLabel} />
+            <SkeletonBar className={styles.textInput} />
+            <SkeletonBar className={styles.fieldLabel} />
+          </div>
+          <div className={styles.formField}>
+            <SkeletonBar className={styles.fieldLabel} />
+            <SkeletonBar className={styles.textInput} />
+            <SkeletonBar className={styles.fieldLabel} />
+          </div>
           <SkeletonBar className={styles.privacyNote} />
           <SkeletonBar className={styles.generateButton} />
         </div>
@@ -435,6 +470,9 @@ function DiscoverySkeleton({ showBackLink }: { showBackLink: boolean }) {
 type WorkspaceLoadingVariant = NonNullable<WorkspaceLoadingProps["variant"]>;
 
 function getLoadingVariant(pathname: string | null): WorkspaceLoadingVariant {
+  if (pathname === "/showcase") {
+    return "showcase";
+  }
   if (pathname === "/settings") {
     return "settings";
   }
@@ -455,9 +493,11 @@ function getLoadingVariant(pathname: string | null): WorkspaceLoadingVariant {
 
 function RouteAwareLoading({ includeShell }: { includeShell: boolean }) {
   const pathname = usePathname();
+  const isHydrated = useHasHydrated();
+
   return (
     <WorkspaceLoading
-      variant={getLoadingVariant(pathname)}
+      variant={isHydrated ? getLoadingVariant(pathname) : "project"}
       includeShell={includeShell}
     />
   );
@@ -505,6 +545,8 @@ export function WorkspaceLoading({
     ) : activeVariant === "settings" ? (
       <SettingsSkeleton />
     ) : activeVariant === "projects" ? (
+      <ProjectsSkeleton />
+    ) : activeVariant === "showcase" ? (
       <ProjectsSkeleton />
     ) : activeVariant === "capture" ? (
       <CaptureSkeleton />

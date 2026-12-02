@@ -99,7 +99,7 @@
 .navigationTextDiscovery,
 .navigationTextProjects,
 .navigationTextSettings,
-.navigationTextTemplates {
+.navigationTextShowcase {
   height: 12px;
   border-radius: 8px;
 }
@@ -124,7 +124,7 @@
   width: 48px;
 }
 
-.navigationTextTemplates {
+.navigationTextShowcase {
   width: 58px;
 }
 
@@ -133,7 +133,7 @@
 .activeNavigationItem .navigationTextDiscovery,
 .activeNavigationItem .navigationTextProjects,
 .activeNavigationItem .navigationTextSettings,
-.activeNavigationItem .navigationTextTemplates {
+.activeNavigationItem .navigationTextShowcase {
   background-color: color-mix(in srgb, var(--background) 52%, var(--blue));
 }
 
@@ -845,6 +845,63 @@
   border-radius: 8px;
 }
 
+.dashboardSnapshotSkeleton {
+  display: grid;
+  gap: 18px;
+  margin-top: 64px;
+  margin-bottom: 42px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  border-radius: var(--radius-panel);
+}
+
+.snapshotSkeletonHeading {
+  display: grid;
+  gap: 8px;
+}
+
+.snapshotSkeletonTitle {
+  width: 190px;
+  height: 22px;
+  border-radius: 8px;
+}
+
+.snapshotSkeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.snapshotSkeletonCard {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background-color: var(--background);
+  border-radius: var(--radius-card);
+}
+
+.snapshotSkeletonLabel,
+.snapshotSkeletonDescription {
+  height: 10px;
+  border-radius: 8px;
+}
+
+.snapshotSkeletonLabel {
+  width: 86px;
+}
+
+.snapshotSkeletonMetric {
+  width: 42px;
+  height: 38px;
+  border-radius: 8px;
+}
+
+.snapshotSkeletonDescription {
+  width: min(100%, 150px);
+}
+
 .projectsSection {
   margin-top: 64px;
 }
@@ -1352,6 +1409,12 @@
     margin-top: 58px;
   }
 
+  .dashboardSnapshotSkeleton {
+    margin-top: 58px;
+    margin-bottom: 36px;
+    padding: 22px;
+  }
+
   .projectsPageHeader {
     align-items: flex-start;
     flex-direction: column;
@@ -1410,6 +1473,14 @@
   .sectionTitle {
     width: 160px;
     height: 25px;
+  }
+
+  .dashboardSnapshotSkeleton {
+    padding: 18px;
+  }
+
+  .snapshotSkeletonGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .question {

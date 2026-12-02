@@ -5,12 +5,20 @@ import { useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
+  type ChangeEvent,
   type Dispatch,
   type FormEvent,
   type SetStateAction,
 } from "react";
 import { jsPDF } from "jspdf";
+import { useAppPreferences } from "@/components/app-preferences";
+import {
+  isQuestionLanguage,
+  saveAppPreferences,
+} from "@/lib/app-preferences";
+import { createWhatsAppShareUrl } from "@/lib/project-sharing";
 import { isProjectId, type SavedProjectDraft } from "@/lib/project-schema";
 import { getSavedProject, saveProject } from "@/lib/project-storage";
 import { getSyncedProject, saveSyncedProject } from "@/lib/project-sync";
@@ -26,6 +34,12 @@ const QUESTION_IDS = [
 ] as const;
 
 type QuestionId = (typeof QUESTION_IDS)[number];
+
+const MULTI_SELECT_QUESTION_IDS = new Set<QuestionId>([
+  "target_users",
+  "first_version_features",
+  "constraints",
+]);
 
 type GeneratedQuestion = {
   id: QuestionId;
@@ -107,7 +121,7 @@ function isGeneratedQuestion(value: unknown): value is GeneratedQuestion {
     value.question.trim().length > 0 &&
     value.question.length <= 240 &&
     Array.isArray(value.options) &&
-    value.options.length >= 3 &&
+    value.options.length >= 4 &&
     value.options.length <= 5 &&
     value.options.every(
       (option) =>
@@ -444,10 +458,12 @@ function AiCreditRequestPanel({
 
 export function GuidedDiscoveryExperience() {
   const { isLoaded: isAuthLoaded, isSignedIn } = useUser();
+  const { preferences } = useAppPreferences();
   const searchParams = useSearchParams();
   const draftId = searchParams.get("draftId");
   const [projectName, setProjectName] = useState("");
   const [projectDescription, setProjectDescription] = useState("");
+  const [marketContext, setMarketContext] = useState("");
   const [draftLoadResult, setDraftLoadResult] = useState<{
     projectId: string;
     isSignedIn: boolean;
@@ -455,12 +471,21 @@ export function GuidedDiscoveryExperience() {
   } | null>(null);
   const [questions, setQuestions] = useState<GeneratedQuestion[] | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
+  const [questionDirection, setQuestionDirection] = useState<
+    "forward" | "backward"
+  >("forward");
+  const wizardRef = useRef<HTMLElement | null>(null);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const [isPresentationFullscreen, setIsPresentationFullscreen] =
+    useState(false);
+  const [fullscreenError, setFullscreenError] = useState("");
   const [selectedAnswers, setSelectedAnswers] = useState<
-    Partial<Record<QuestionId, string>>
+    Partial<Record<QuestionId, string[]>>
   >({});
   const [isGeneratingQuestions, setIsGeneratingQuestions] = useState(false);
   const [questionStatus, setQuestionStatus] = useState("");
   const [questionError, setQuestionError] = useState("");
+  const [languageSaveError, setLanguageSaveError] = useState("");
   const [aiRemaining, setAiRemaining] = useState<number | null>(null);
   const [planTitle, setPlanTitle] = useState("");
   const [planBrief, setPlanBrief] = useState("");
@@ -550,8 +575,101 @@ export function GuidedDiscoveryExperience() {
   const currentQuestion = questions?.[questionIndex];
   const isReview = questions !== null && questionIndex >= questions.length;
 
+  useEffect(() => {
+    if (questions) {
+      stepHeadingRef.current?.focus({ preventScroll: true });
+    }
+  }, [isReview, questionIndex, questions]);
+
+  useEffect(() => {
+    function syncFullscreenState() {
+      setIsPresentationFullscreen(
+        document.fullscreenElement === wizardRef.current,
+      );
+    }
+
+    function exitFullscreenOnEscape(event: KeyboardEvent) {
+      if (
+        event.key === "Escape" &&
+        document.fullscreenElement === wizardRef.current
+      ) {
+        void exitPresentationFullscreen();
+      }
+    }
+
+    document.addEventListener("fullscreenchange", syncFullscreenState);
+    document.addEventListener("keydown", exitFullscreenOnEscape);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreenState);
+      document.removeEventListener("keydown", exitFullscreenOnEscape);
+    };
+  }, []);
+
+  async function togglePresentationFullscreen() {
+    const wizard = wizardRef.current;
+    setFullscreenError("");
+
+    if (!wizard) {
+      setFullscreenError("The presentation area is not available yet.");
+      return;
+    }
+
+    if (document.fullscreenElement === wizard) {
+      await exitPresentationFullscreen();
+      return;
+    }
+
+    if (typeof wizard.requestFullscreen !== "function") {
+      setFullscreenError("Full-screen presentation is not supported by this browser.");
+      return;
+    }
+
+    try {
+      await wizard.requestFullscreen();
+    } catch (error) {
+      console.error("Could not enter the discovery presentation.", error);
+      setFullscreenError(
+        "Full-screen mode could not start. Check your browser permissions and try again.",
+      );
+    }
+  }
+
+  async function exitPresentationFullscreen() {
+    if (document.fullscreenElement !== wizardRef.current) {
+      return true;
+    }
+
+    try {
+      await document.exitFullscreen();
+      return true;
+    } catch (error) {
+      console.error("Could not exit the discovery presentation.", error);
+      setFullscreenError(
+        "Full-screen mode could not close. Press Escape to return to the page.",
+      );
+      return false;
+    }
+  }
+
+  function getSelectedOptions(id: QuestionId) {
+    return selectedAnswers[id] ?? [];
+  }
+
   function getAnswer(id: QuestionId) {
-    return selectedAnswers[id]?.trim() ?? "";
+    return getSelectedOptions(id).join("; ").trim();
+  }
+
+  function getFeatureScopeAnswers() {
+    const selectedFeatures = getSelectedOptions("first_version_features");
+    const featureQuestion = questions?.find(
+      (question) => question.id === "first_version_features",
+    );
+    const undecidedOption =
+      featureQuestion?.options[featureQuestion.options.length - 1];
+
+    return undecidedOption && selectedFeatures.includes(undecidedOption)
+      ? []
+      : selectedFeatures;
   }
 
   function buildProjectBrief() {
@@ -568,6 +686,24 @@ export function GuidedDiscoveryExperience() {
       : projectDescription.trim();
   }
 
+  function updateQuestionLanguage(event: ChangeEvent<HTMLSelectElement>) {
+    const questionLanguage = event.currentTarget.value;
+    if (!isQuestionLanguage(questionLanguage)) {
+      return;
+    }
+
+    try {
+      saveAppPreferences({ ...preferences, questionLanguage });
+      setLanguageSaveError("");
+    } catch (error) {
+      setLanguageSaveError(
+        error instanceof Error
+          ? error.message
+          : "Question language preference could not be saved.",
+      );
+    }
+  }
+
   function getCurrentProjectDraft(): SavedProjectDraft | null {
     if (
       !questions ||
@@ -576,7 +712,7 @@ export function GuidedDiscoveryExperience() {
       return null;
     }
 
-    const featureAnswer = getAnswer("first_version_features");
+    const featureScopeAnswers = getFeatureScopeAnswers();
     const goalAnswer = getAnswer("primary_goal");
     const platformAnswer = getAnswer("platform_preference");
 
@@ -586,9 +722,12 @@ export function GuidedDiscoveryExperience() {
       mode: "idea",
       projectType: getAnswer("project_type") || "Project",
       businessType: null,
-      scope: planScope.length > 0
-        ? planScope
-        : [featureAnswer || goalAnswer].filter(Boolean),
+      scope:
+        planScope.length > 0
+          ? planScope
+          : featureScopeAnswers.length > 0
+            ? featureScopeAnswers
+            : [goalAnswer].filter(Boolean),
       stack: {
         frontend: platformAnswer || "To be decided",
         backend: "To be decided",
@@ -609,11 +748,15 @@ export function GuidedDiscoveryExperience() {
     }
 
     setIsGeneratingQuestions(true);
+    setFullscreenError("");
     setQuestionStatus("Connecting to Gemini...");
     setQuestionError("");
     setQuestions(null);
     const generationTimer = window.setTimeout(
-      () => setQuestionStatus("Gemini is generating six tailored questions..."),
+      () =>
+        setQuestionStatus(
+          "Gemini is creating practical questions for your project...",
+        ),
       4000,
     );
     const fallbackTimer = window.setTimeout(
@@ -631,6 +774,8 @@ export function GuidedDiscoveryExperience() {
         body: JSON.stringify({
           projectName: projectName.trim(),
           description: projectDescription.trim(),
+          marketContext: marketContext.trim(),
+          language: preferences.questionLanguage,
         }),
       });
       const result: unknown = await response.json();
@@ -660,6 +805,7 @@ export function GuidedDiscoveryExperience() {
       );
       setSelectedAnswers({});
       setQuestionIndex(0);
+      setQuestionDirection("forward");
       setPlanTitle(projectName.trim());
       setPlanBrief("");
       setPlanScope([]);
@@ -686,26 +832,57 @@ export function GuidedDiscoveryExperience() {
   }
 
   function selectAnswer(question: GeneratedQuestion, option: string) {
-    setSelectedAnswers((previous) => ({
-      ...previous,
-      [question.id]: option,
-    }));
+    setSelectedAnswers((previous) => {
+      const currentAnswers = previous[question.id] ?? [];
+      let nextAnswers: string[];
+
+      if (!MULTI_SELECT_QUESTION_IDS.has(question.id)) {
+        nextAnswers = [option];
+      } else {
+        const undecidedOption =
+          question.options[question.options.length - 1];
+        if (option === undecidedOption) {
+          nextAnswers = currentAnswers.includes(option) ? [] : [option];
+        } else {
+          const selectedChoices = currentAnswers.filter(
+            (answer) => answer !== undecidedOption,
+          );
+          nextAnswers = selectedChoices.includes(option)
+            ? selectedChoices.filter((answer) => answer !== option)
+            : [...selectedChoices, option];
+        }
+      }
+
+      return {
+        ...previous,
+        [question.id]: nextAnswers,
+      };
+    });
     setSaveStatus("");
     setSaveError("");
   }
 
   function finishQuestions() {
-    const featureAnswer = getAnswer("first_version_features");
+    const featureScopeAnswers = getFeatureScopeAnswers();
     const goalAnswer = getAnswer("primary_goal");
     setPlanTitle(projectName.trim());
     setPlanBrief(buildProjectBrief());
-    setPlanScope([featureAnswer || goalAnswer].filter(Boolean));
+    setPlanScope(
+      featureScopeAnswers.length > 0
+        ? featureScopeAnswers
+        : [goalAnswer].filter(Boolean),
+    );
     setQuestionIndex(questions?.length ?? 0);
   }
 
-  function goToPreviousQuestion() {
+  async function goToPreviousQuestion() {
     if (questionIndex > 0) {
+      setQuestionDirection("backward");
       setQuestionIndex((index) => index - 1);
+      return;
+    }
+
+    if (!(await exitPresentationFullscreen())) {
       return;
     }
 
@@ -721,6 +898,7 @@ export function GuidedDiscoveryExperience() {
     if (questionIndex === (questions?.length ?? 0) - 1) {
       finishQuestions();
     } else {
+      setQuestionDirection("forward");
       setQuestionIndex((index) => index + 1);
     }
   }
@@ -949,11 +1127,18 @@ export function GuidedDiscoveryExperience() {
     setPdfStatus("Your project plan PDF download has started.");
   }
 
-  function startOver() {
+  async function startOver() {
+    if (!(await exitPresentationFullscreen())) {
+      return;
+    }
+
+    setFullscreenError("");
     setProjectName("");
     setProjectDescription("");
+    setMarketContext("");
     setQuestions(null);
     setQuestionIndex(0);
+    setQuestionDirection("forward");
     setSelectedAnswers({});
     setIsGeneratingQuestions(false);
     setQuestionStatus("");
@@ -980,7 +1165,7 @@ export function GuidedDiscoveryExperience() {
     questions && questions.length > 0
       ? isReview
         ? 100
-        : Math.round((questionIndex / questions.length) * 100)
+        : Math.round(((questionIndex + 1) / questions.length) * 100)
       : 0;
   const aiShowcaseStatus = isGeneratingQuestions
     ? questionStatus || "Preparing your discovery..."
@@ -1021,18 +1206,49 @@ export function GuidedDiscoveryExperience() {
         </p>
       </header>
 
-      <section className={styles.wizard} aria-label="Guided project discovery">
+      <section
+        className={styles.wizard}
+        aria-label="Guided project discovery"
+        ref={wizardRef}
+      >
         {questions ? (
           <div className={styles.progressArea}>
             <div className={styles.progressTopline}>
               <p className={styles.questionEyebrow}>
-                {isReview
-                  ? "Discovery complete"
-                  : `Generated question ${questionIndex + 1} of ${questions.length}`}
+                {isReview ? "Discovery complete" : "Guided discovery"}
               </p>
-              <p className={styles.progressCount}>
-                {isReview ? "Review and discuss" : `${progressValue}%`}
-              </p>
+              <div className={styles.progressActions}>
+                <p className={styles.progressCount}>
+                  {isReview
+                    ? "Review and discuss"
+                    : `${String(questionIndex + 1).padStart(2, "0")} / ${String(questions.length).padStart(2, "0")}`}
+                </p>
+                <button
+                  className={styles.presentationButton}
+                  type="button"
+                  aria-pressed={isPresentationFullscreen}
+                  onClick={() => void togglePresentationFullscreen()}
+                >
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M7.5 3.5h-4v4m9-4h4v4m0 5v4h-4m-5 0h-4v-4"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+                  <span>
+                    {isPresentationFullscreen
+                      ? "Exit full screen"
+                      : "Present full screen"}
+                  </span>
+                </button>
+              </div>
             </div>
             <div
               className={styles.progressTrack}
@@ -1042,12 +1258,30 @@ export function GuidedDiscoveryExperience() {
               aria-valuemax={100}
               aria-valuenow={progressValue}
             >
-              <span style={{ width: `${progressValue}%` }} />
+              {questions.map((question, index) => (
+                <span
+                  className={`${styles.progressSegment} ${
+                    isReview || index < questionIndex
+                      ? styles.progressSegmentComplete
+                      : ""
+                  } ${
+                    !isReview && index === questionIndex
+                      ? styles.progressSegmentCurrent
+                      : ""
+                  }`}
+                  key={question.id}
+                />
+              ))}
             </div>
             <p className={styles.pathNote}>
               One Gemini request generated this question set. Your answers
               provide context for the project-only chat.
             </p>
+            {fullscreenError ? (
+              <p className={styles.fullscreenError} role="alert">
+                {fullscreenError}
+              </p>
+            ) : null}
           </div>
         ) : null}
 
@@ -1065,11 +1299,12 @@ export function GuidedDiscoveryExperience() {
             aria-labelledby="project-intro-title"
           >
             <div className={styles.questionHeading}>
-              <p className={styles.questionEyebrow}>Start with two details</p>
+              <p className={styles.questionEyebrow}>Start with your idea</p>
               <h2 id="project-intro-title">What are you planning to build?</h2>
               <p>
-                Share the project name and what it should do. Gemini uses these
-                details to generate six multiple-choice questions, one per page.
+                Share what it should do and who it serves. Gemini will ask
+                practical questions about users, first-release features, and
+                launch decisions.
               </p>
             </div>
             <div className={styles.projectIntroFields}>
@@ -1112,12 +1347,59 @@ export function GuidedDiscoveryExperience() {
                   placeholder="What is the project for, and who will use it?"
                 />
               </label>
+              <label className={styles.planField}>
+                <span>Target location or market (optional)</span>
+                <input
+                  className={styles.planTextInput}
+                  type="text"
+                  autoComplete="off"
+                  maxLength={160}
+                  disabled={isLoadingDraft}
+                  value={marketContext}
+                  onChange={(event) =>
+                    setMarketContext(event.currentTarget.value)
+                  }
+                  placeholder="For example, Pune, India; English and Marathi"
+                />
+                <span className={styles.fieldHelpText}>
+                  Add a country, city, language, or local way customers pay or
+                  receive the service. Leave blank if undecided.
+                </span>
+              </label>
+              <label className={styles.planField}>
+                <span>Question language</span>
+                <select
+                  className={styles.planTextInput}
+                  value={preferences.questionLanguage}
+                  onChange={updateQuestionLanguage}
+                  disabled={isLoadingDraft || isGeneratingQuestions}
+                  aria-describedby="question-language-help"
+                >
+                  <option value="english">English</option>
+                  <option value="hindi">Hindi</option>
+                  <option value="gujarati">Gujarati</option>
+                </select>
+                <span
+                  className={styles.fieldHelpText}
+                  id="question-language-help"
+                >
+                  Saved automatically and used for all generated questions and
+                  answer options.
+                </span>
+              </label>
+              {languageSaveError ? (
+                <p className={styles.aiError} role="alert">
+                  {languageSaveError}
+                </p>
+              ) : null}
               <p className={styles.aiPrivacyNote}>
-                Selecting “Generate questions” sends this name and description
-                to Google Gemini. Google may use data submitted through its free
-                tier to improve its products. Avoid sensitive or confidential
-                details. The project chatbot and optional plan suggestions will
-                also send your answers to Gemini when you use them.
+                Selecting “Generate questions” sends your project name,
+                description, and any location or market context you provide to
+                Google Gemini, along with your selected question language.
+                Google may use data submitted through its free tier to improve
+                its products. Avoid sensitive or confidential details. The
+                project chatbot and optional plan suggestions will also send
+                your answers to Gemini when you use them.
               </p>
               <button
                 className={styles.continueButton}
@@ -1160,7 +1442,9 @@ export function GuidedDiscoveryExperience() {
             <div className={styles.planHeader}>
               <div>
                 <p className={styles.questionEyebrow}>AI-generated discovery</p>
-                <h2 id="review-title">Review your project details</h2>
+                <h2 id="review-title" ref={stepHeadingRef} tabIndex={-1}>
+                  Review your project details
+                </h2>
                 <p className={styles.reviewIntro}>
                   Review the answers, save the draft, or discuss this project
                   with the project-only Gemini assistant.
@@ -1413,7 +1697,10 @@ export function GuidedDiscoveryExperience() {
               <button
                 className={styles.secondaryButton}
                 type="button"
-                onClick={() => setQuestionIndex(questions.length - 1)}
+                onClick={() => {
+                  setQuestionDirection("backward");
+                  setQuestionIndex(questions.length - 1);
+                }}
               >
                 Review answers
               </button>
@@ -1436,6 +1723,18 @@ export function GuidedDiscoveryExperience() {
               >
                 Download PDF
               </button>
+              {currentDraft ? (
+                <a
+                  className={styles.whatsappButton}
+                  href={createWhatsAppShareUrl(currentDraft)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Share ${currentDraft.title} on WhatsApp, opens in a new tab`}
+                >
+                  Share on WhatsApp
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ) : null}
               <button
                 className={styles.textButton}
                 type="button"
@@ -1444,6 +1743,10 @@ export function GuidedDiscoveryExperience() {
                 Start over
               </button>
             </div>
+            <p className={styles.reviewNote}>
+              WhatsApp opens a draft with the project description, features,
+              technology, and open decisions. Review it before sending.
+            </p>
             {(saveError || saveStatus) && (
               <p
                 className={saveError ? styles.aiError : styles.reviewNote}
@@ -1459,32 +1762,73 @@ export function GuidedDiscoveryExperience() {
             )}
           </section>
         ) : currentQuestion ? (
-          <section className={styles.question} aria-labelledby="question-title">
+          <section
+            key={currentQuestion.id}
+            className={`${styles.question} ${styles.questionSlide} ${
+              questionDirection === "backward"
+                ? styles.questionSlideBackward
+                : styles.questionSlideForward
+            } ${
+              preferences.questionLanguage === "hindi"
+                ? styles.hindiQuestion
+                : preferences.questionLanguage === "gujarati"
+                  ? styles.gujaratiQuestion
+                  : ""
+            }`}
+            lang={
+              preferences.questionLanguage === "hindi"
+                ? "hi"
+                : preferences.questionLanguage === "gujarati"
+                  ? "gu"
+                  : "en"
+            }
+            aria-labelledby="question-title"
+          >
             <div className={styles.questionHeading}>
-              <p className={styles.questionEyebrow}>
-                Question {questionIndex + 1} / {questions.length}
-              </p>
-              <h2 id="question-title">{currentQuestion.question}</h2>
+              <div className={styles.questionMeta}>
+                <p className={styles.questionEyebrow}>
+                  Question {String(questionIndex + 1).padStart(2, "0")}
+                </p>
+                <span className={styles.questionMode}>
+                  {MULTI_SELECT_QUESTION_IDS.has(currentQuestion.id)
+                    ? "Select multiple"
+                    : "Choose one"}
+                </span>
+              </div>
+              <h2
+                id="question-title"
+                ref={stepHeadingRef}
+                tabIndex={-1}
+              >
+                {currentQuestion.question}
+              </h2>
               <p>
-                Choose the option that best fits this project. You can review
-                your choices after the last question.
+                {MULTI_SELECT_QUESTION_IDS.has(currentQuestion.id)
+                  ? "Select all that apply, or choose the final option if you have not decided yet."
+                  : "Choose one option that best fits this project."}{" "}
+                You can review your choices after the last question.
               </p>
             </div>
             <div className={styles.answerArea}>
               <div className={styles.choiceList}>
-                {currentQuestion.options.map((option) => {
-                  const selected =
-                    selectedAnswers[currentQuestion.id] === option;
+                {currentQuestion.options.map((option, index) => {
+                  const selected = getSelectedOptions(
+                    currentQuestion.id,
+                  ).includes(option);
                   return (
                     <button
-                      className={`${styles.singleChoice} ${
+                      className={`${styles.singleChoice} ${styles.presentationChoice} ${
                         selected ? styles.selectedChoice : ""
                       }`}
                       type="button"
                       aria-pressed={selected}
+                      style={{ animationDelay: `${index * 45}ms` }}
                       key={option}
                       onClick={() => selectAnswer(currentQuestion, option)}
                     >
+                      <span className={styles.choiceOrdinal} aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
                       <span className={styles.choiceCopy}>
                         <span className={styles.choiceTitle}>{option}</span>
                       </span>

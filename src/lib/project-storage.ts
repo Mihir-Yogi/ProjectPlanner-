@@ -1,4 +1,8 @@
-import { isSavedProject } from "./project-schema";
+import {
+  isSavedProject,
+  normalizeProjectDraft,
+  normalizeSavedProject,
+} from "./project-schema";
 import type { SavedProject, SavedProjectDraft } from "./project-schema";
 
 export type { SavedProject, SavedProjectDraft } from "./project-schema";
@@ -43,7 +47,7 @@ export function getSavedProjects(): SavedProject[] {
     throw new Error("Saved project data is invalid and could not be loaded.");
   }
 
-  return [...parsed].sort(
+  return parsed.map(normalizeSavedProject).sort(
     (first, second) =>
       Date.parse(second.updatedAt) - Date.parse(first.updatedAt),
   );
@@ -84,13 +88,18 @@ export function saveProject(
     ? projects.find((project) => project.id === projectId)
     : undefined;
   const now = new Date().toISOString();
+  const normalizedDraft = normalizeProjectDraft({
+    ...draft,
+    progressStatus:
+      draft.progressStatus ?? existingProject?.progressStatus ?? "pending",
+  });
 
   if (!projectId && typeof window.crypto.randomUUID !== "function") {
     throw new Error("This browser cannot create a unique project ID.");
   }
 
   const savedProject: SavedProject = {
-    ...draft,
+    ...normalizedDraft,
     id: existingProject?.id ?? projectId ?? window.crypto.randomUUID(),
     createdAt: existingProject?.createdAt ?? now,
     updatedAt: now,

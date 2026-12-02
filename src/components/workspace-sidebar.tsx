@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useHasHydrated } from "@/lib/use-has-hydrated";
 import { AccountActions } from "./account-actions";
 import styles from "./workspace-shell.module.css";
 
@@ -14,8 +15,6 @@ type WorkspaceSidebarProps = {
   guidedDiscoveryEnabled: boolean;
 };
 
-const futureNavigation = ["Templates"];
-
 export function WorkspaceSidebar({
   isAdmin,
   brandName,
@@ -26,14 +25,17 @@ export function WorkspaceSidebar({
   const [isOpen, setIsOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname() ?? "/";
-  const isDashboard = pathname === "/";
-  const isCapture = pathname === "/projects/new";
-  const isDiscovery = pathname === "/projects/new/discovery";
+  const isHydrated = useHasHydrated();
+  const activePathname = isHydrated ? pathname : "";
+  const isDashboard = activePathname === "/";
+  const isCapture = activePathname === "/projects/new";
+  const isDiscovery = activePathname === "/projects/new/discovery";
   const isProjects =
-    pathname === "/projects" ||
-    (pathname.startsWith("/projects/") &&
-      !pathname.startsWith("/projects/new"));
-  const isSettings = pathname === "/settings";
+    activePathname === "/projects" ||
+    (activePathname.startsWith("/projects/") &&
+      !activePathname.startsWith("/projects/new"));
+  const isShowcase = activePathname === "/showcase";
+  const isSettings = activePathname === "/settings";
   const closeNavigation = () => setIsOpen(false);
 
   useEffect(() => {
@@ -181,6 +183,24 @@ export function WorkspaceSidebar({
               </Link>
             </li>
             <li>
+              {isShowcase ? (
+                <span
+                  className={`${styles.navigationItem} ${styles.activeNavigationItem}`}
+                  aria-current="page"
+                >
+                  Showcase
+                </span>
+              ) : (
+                <Link
+                  className={styles.navigationItem}
+                  href="/showcase"
+                  onClick={closeNavigation}
+                >
+                  Showcase
+                </Link>
+              )}
+            </li>
+            <li>
               {isSettings ? (
                 <span
                   className={`${styles.navigationItem} ${styles.activeNavigationItem}`}
@@ -198,14 +218,6 @@ export function WorkspaceSidebar({
                 </Link>
               )}
             </li>
-            {futureNavigation.map((item) => (
-              <li key={item}>
-                <span className={styles.navigationItem} aria-disabled="true">
-                  {item}
-                  <span className={styles.navigationStatus}>Soon</span>
-                </span>
-              </li>
-            ))}
           </ul>
         </nav>
 

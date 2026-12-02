@@ -7,10 +7,10 @@ export default function DashboardPage() {
     <div className={styles.content}>
       <header className={styles.pageHeader}>
         <div className={styles.pageHeading}>
-          <p className={styles.eyebrow}>Your workspace</p>
+          <p className={styles.eyebrow}>Project pulse</p>
           <h1>Dashboard</h1>
           <p className={styles.pageDescription}>
-            A clear place for ideas to become well-planned projects.
+            See what you are building and quickly return to your latest work.
           </p>
         </div>
 
@@ -28,7 +28,11 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <DashboardProjects />
+      <DashboardProjects
+        view="dashboard"
+        heading="Continue where you left off"
+        eyebrow="Recent activity"
+      />
     </div>
   );
 }

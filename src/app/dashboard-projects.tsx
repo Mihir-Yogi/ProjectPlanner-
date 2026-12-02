@@ -8,24 +8,35 @@ import {
   deleteSavedProject,
   getSavedProjects,
   PROJECTS_CHANGED_EVENT,
+  saveProject,
   type SavedProject,
 } from "@/lib/project-storage";
+import {
+  isProjectProgressStatus,
+  normalizeProjectDraft,
+  type ProjectProgressStatus,
+} from "@/lib/project-schema";
 import {
   deleteSyncedProject,
   getSyncedProjects,
   importGuestProjects,
+  saveSyncedProject,
 } from "@/lib/project-sync";
 import styles from "./page.module.css";
 
 type DashboardProjectsProps = {
+  view?: "dashboard" | "library";
   heading?: string;
   eyebrow?: string;
 };
 
 export function DashboardProjects({
+  view = "dashboard",
   heading = "Recent projects",
   eyebrow = "Keep your momentum",
 }: DashboardProjectsProps) {
+  const isDashboardView = view === "dashboard";
+  const isLibraryView = view === "library";
   const { isLoaded, isSignedIn } = useUser();
   const [projects, setProjects] = useState<SavedProject[] | null>(null);
   const [error, setError] = useState("");
@@ -44,6 +55,11 @@ export function DashboardProjects({
   );
   const [deleteStatus, setDeleteStatus] = useState("");
   const [deleteError, setDeleteError] = useState("");
+  const [updatingProgressProjectId, setUpdatingProgressProjectId] = useState<
+    string | null
+  >(null);
+  const [progressUpdateStatus, setProgressUpdateStatus] = useState("");
+  const [progressUpdateError, setProgressUpdateError] = useState("");
 
   useEffect(() => {
     if (!isLoaded) {
@@ -191,31 +207,142 @@ export function DashboardProjects({
     }
   }
 
+  async function handleProgressStatusChange(
+    project: SavedProject,
+    progressStatus: ProjectProgressStatus,
+  ) {
+    if (!isLoaded || updatingProgressProjectId) {
+      return;
+    }
+
+    if ((project.progressStatus ?? "pending") === progressStatus) {
+      return;
+    }
+
+    setUpdatingProgressProjectId(project.id);
+    setProgressUpdateStatus("");
+    setProgressUpdateError("");
+
+    try {
+      const draft = normalizeProjectDraft({ ...project, progressStatus });
+      const updatedProject = isSignedIn
+        ? await saveSyncedProject(draft, project.id)
+        : saveProject(draft, project.id);
+
+      setProjects((current) =>
+        current
+          ? current
+              .map((item) =>
+                item.id === updatedProject.id ? updatedProject : item,
+              )
+              .sort(
+                (first, second) =>
+                  Date.parse(second.updatedAt) - Date.parse(first.updatedAt),
+              )
+          : null,
+      );
+      setProgressUpdateStatus(
+        `${project.title} marked ${
+          progressStatus === "completed" ? "completed" : "pending"
+        }.`,
+      );
+    } catch (statusFailure) {
+      setProgressUpdateError(
+        statusFailure instanceof Error
+          ? statusFailure.message
+          : "The project status could not be updated.",
+      );
+    } finally {
+      setUpdatingProgressProjectId(null);
+    }
+  }
+
   const projectCount = projects?.length ?? 0;
+  const visibleProjects =
+    projects === null
+      ? []
+      : isDashboardView
+        ? projects.slice(0, 3)
+        : projects;
+  const pendingProjectCount =
+    projects?.filter((project) => project.progressStatus !== "completed")
+      .length ?? 0;
+  const completedProjectCount =
+    projects?.filter((project) => project.progressStatus === "completed")
+      .length ?? 0;
 
   return (
     <section
       className={styles.projectsSection}
       aria-labelledby="saved-projects-title"
     >
-      <div className={styles.sectionHeader}>
+      {isDashboardView && !error && (
+        <section
+          className={styles.dashboardSnapshot}
+          aria-labelledby="workspace-snapshot-title"
+          aria-busy={projects === null}
+        >
+          <div className={styles.snapshotHeader}>
+            <div>
+              <p className={styles.eyebrow}>Workspace overview</p>
+              <h2 id="workspace-snapshot-title">Your project pulse</h2>
+            </div>
+            <p>See what you have planned and pick up where you left off.</p>
+          </div>
+          <dl className={styles.snapshotGrid}>
+            <div className={styles.snapshotCard}>
+              <dt>Total projects</dt>
+              <dd>{projects === null ? "—" : projectCount}</dd>
+              <p>Plans and quick ideas</p>
+            </div>
+            <div className={styles.snapshotCard}>
+              <dt>Pending</dt>
+              <dd>{projects === null ? "—" : pendingProjectCount}</dd>
+              <p>Still in progress</p>
+            </div>
+            <div className={styles.snapshotCard}>
+              <dt>Completed</dt>
+              <dd>{projects === null ? "—" : completedProjectCount}</dd>
+              <p>Marked finished</p>
+            </div>
+          </dl>
+        </section>
+      )}
+
+      <div
+        className={`${styles.sectionHeader} ${
+          isDashboardView ? styles.dashboardSectionHeader : ""
+        }`}
+      >
         <div>
           <p className={styles.eyebrow}>{eyebrow}</p>
           <h2 id="saved-projects-title">{heading}</h2>
         </div>
-        <span className={styles.projectCount}>
-          {projects === null
-            ? "Loading"
-            : `${projectCount} ${projectCount === 1 ? "project" : "projects"}`}
-        </span>
+        <div className={styles.sectionHeaderActions}>
+          <span className={styles.projectCount}>
+            {projects === null
+              ? "Loading"
+              : isDashboardView && visibleProjects.length < projectCount
+                ? `Showing ${visibleProjects.length} of ${projectCount} projects`
+                : `${projectCount} ${
+                    projectCount === 1 ? "project" : "projects"
+                  }`}
+          </span>
+          {isDashboardView && (
+            <Link className={styles.viewAllLink} href="/projects">
+              View all projects <span aria-hidden="true">→</span>
+            </Link>
+          )}
+        </div>
       </div>
 
-      {isLoaded && isSignedIn && guestProjectError && (
+      {isLibraryView && isLoaded && isSignedIn && guestProjectError && (
         <p className={styles.projectsError} role="alert">
           {guestProjectError}
         </p>
       )}
-      {isLoaded &&
+      {isLibraryView &&
+        isLoaded &&
         isSignedIn &&
         guestProjectCount !== null &&
         guestProjectCount > 0 && (
@@ -239,24 +366,34 @@ export function DashboardProjects({
             </button>
           </div>
         )}
-      {importStatus && (
+      {isLibraryView && importStatus && (
         <p className={styles.projectsStatus} role="status">
           {importStatus}
         </p>
       )}
-      {importError && (
+      {isLibraryView && importError && (
         <p className={styles.projectsError} role="alert">
           {importError}
         </p>
       )}
-      {deleteStatus && (
+      {isLibraryView && deleteStatus && (
         <p className={styles.projectsStatus} role="status">
           {deleteStatus}
         </p>
       )}
-      {deleteError && (
+      {isLibraryView && deleteError && (
         <p className={styles.projectsError} role="alert">
           {deleteError}
+        </p>
+      )}
+      {isLibraryView && progressUpdateStatus && (
+        <p className={styles.projectsStatus} role="status">
+          {progressUpdateStatus}
+        </p>
+      )}
+      {isLibraryView && progressUpdateError && (
+        <p className={styles.projectsError} role="alert">
+          {progressUpdateError}
         </p>
       )}
 
@@ -266,9 +403,9 @@ export function DashboardProjects({
         </p>
       ) : projects === null ? (
         <ProjectCardsLoading />
-      ) : projects.length > 0 ? (
+      ) : visibleProjects.length > 0 ? (
         <ul className={styles.savedProjectsList}>
-          {projects.map((project) => {
+          {visibleProjects.map((project) => {
             const isDraft = project.status === "draft";
             const projectHref = isDraft
               ? `/projects/new/discovery?draftId=${encodeURIComponent(project.id)}`
@@ -277,13 +414,26 @@ export function DashboardProjects({
             return (
               <li className={styles.savedProjectItem} key={project.id}>
                 <Link className={styles.savedProjectCard} href={projectHref}>
-                  <span className={styles.savedProjectType}>
-                    {isDraft
-                      ? "Quick draft"
-                      : project.mode === "client"
-                        ? "Client project"
-                        : "Personal idea"}
-                  </span>
+                  <div className={styles.projectBadgeRow}>
+                    <span className={styles.savedProjectType}>
+                      {isDraft
+                        ? "Quick draft"
+                        : project.mode === "client"
+                          ? "Client project"
+                          : "Personal idea"}
+                    </span>
+                    <span
+                      className={`${styles.progressBadge} ${
+                        project.progressStatus === "completed"
+                          ? styles.progressBadgeCompleted
+                          : ""
+                      }`}
+                    >
+                      {project.progressStatus === "completed"
+                        ? "Completed"
+                        : "Pending"}
+                    </span>
+                  </div>
                   <h3>{project.title}</h3>
                   <p className={styles.savedProjectBrief}>
                     {project.brief ||
@@ -293,7 +443,7 @@ export function DashboardProjects({
                   </p>
                   <span className={styles.savedProjectFooter}>
                     {isDraft
-                      ? "Pending"
+                      ? "Draft saved"
                       : `Updated ${new Intl.DateTimeFormat(undefined, {
                           month: "short",
                           day: "numeric",
@@ -304,61 +454,90 @@ export function DashboardProjects({
                     </span>
                   </span>
                 </Link>
-                {projectPendingDelete === project.id ? (
-                  <div
-                    className={styles.deleteProjectConfirmation}
-                    role="group"
-                    aria-label={`Confirm deleting ${project.title}`}
-                  >
-                    <p>This cannot be undone.</p>
-                    <button
-                      className={styles.confirmDeleteButton}
-                      type="button"
-                      onClick={() => void handleDeleteProject(project.id)}
-                      disabled={deletingProjectId !== null}
+                {isLibraryView && (
+                  <label className={styles.progressControl}>
+                    <span>Progress status</span>
+                    <select
+                      aria-label={`Progress status for ${project.title}`}
+                      value={project.progressStatus ?? "pending"}
+                      disabled={
+                        !isLoaded || updatingProgressProjectId !== null
+                      }
+                      onChange={(event) => {
+                        const nextStatus = event.currentTarget.value;
+                        if (isProjectProgressStatus(nextStatus)) {
+                          void handleProgressStatusChange(
+                            project,
+                            nextStatus,
+                          );
+                        }
+                      }}
                     >
-                      {deletingProjectId === project.id
-                        ? "Deleting..."
-                        : "Delete project"}
-                    </button>
+                      <option value="pending">Pending</option>
+                      <option value="completed">Completed</option>
+                    </select>
+                    {updatingProgressProjectId === project.id && (
+                      <span className={styles.progressSaving}>Saving...</span>
+                    )}
+                  </label>
+                )}
+                {isLibraryView ? (
+                  projectPendingDelete === project.id ? (
+                    <div
+                      className={styles.deleteProjectConfirmation}
+                      role="group"
+                      aria-label={`Confirm deleting ${project.title}`}
+                    >
+                      <p>This cannot be undone.</p>
+                      <button
+                        className={styles.confirmDeleteButton}
+                        type="button"
+                        onClick={() => void handleDeleteProject(project.id)}
+                        disabled={deletingProjectId !== null}
+                      >
+                        {deletingProjectId === project.id
+                          ? "Deleting..."
+                          : "Delete project"}
+                      </button>
+                      <button
+                        className={styles.cancelDeleteButton}
+                        type="button"
+                        onClick={() => {
+                          setProjectPendingDelete(null);
+                          setDeleteError("");
+                        }}
+                        disabled={deletingProjectId !== null}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
                     <button
-                      className={styles.cancelDeleteButton}
+                      className={styles.deleteProjectButton}
                       type="button"
                       onClick={() => {
-                        setProjectPendingDelete(null);
+                        setProjectPendingDelete(project.id);
+                        setDeleteStatus("");
                         setDeleteError("");
                       }}
                       disabled={deletingProjectId !== null}
+                      aria-label={`Delete ${project.title}`}
+                      title="Delete project"
                     >
-                      Cancel
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="1.7"
+                      >
+                        <path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
+                      </svg>
                     </button>
-                  </div>
-                ) : (
-                  <button
-                    className={styles.deleteProjectButton}
-                    type="button"
-                    onClick={() => {
-                      setProjectPendingDelete(project.id);
-                      setDeleteStatus("");
-                      setDeleteError("");
-                    }}
-                    disabled={deletingProjectId !== null}
-                    aria-label={`Delete ${project.title}`}
-                    title="Delete project"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="1.7"
-                    >
-                      <path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" />
-                    </svg>
-                  </button>
-                )}
+                  )
+                ) : null}
               </li>
             );
           })}

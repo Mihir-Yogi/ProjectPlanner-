@@ -19,7 +19,11 @@ export default function ProjectsPage() {
         </NewProjectLink>
       </header>
 
-      <DashboardProjects heading="All projects" eyebrow="Project library" />
+      <DashboardProjects
+        view="library"
+        heading="All projects"
+        eyebrow="Project library"
+      />
     </div>
   );
 }

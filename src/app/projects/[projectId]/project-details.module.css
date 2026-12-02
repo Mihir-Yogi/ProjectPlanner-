@@ -125,6 +125,195 @@
   overflow-wrap: anywhere;
 }
 
+.stackDecision {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.stackDecision > p:first-child {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.stackDecisionButton,
+.stackWizardPrimary,
+.stackWizardSecondary {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.stackDecisionButton,
+.stackWizardPrimary {
+  border: 1px solid var(--blue);
+  background: var(--blue);
+  color: var(--background);
+}
+
+.stackDecisionButton {
+  margin-top: 12px;
+}
+
+.stackDecisionButton:hover,
+.stackWizardPrimary:hover {
+  border-color: var(--blue-hover);
+  background: var(--blue-hover);
+}
+
+.stackDecisionButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.stackStatus {
+  margin-top: 10px;
+  color: var(--teal);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.stackWizard {
+  margin-top: 18px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: var(--background);
+  border-radius: var(--radius-card);
+}
+
+.stackProgress {
+  color: var(--teal);
+  font-family: var(--font-ibm-plex-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.stackWizard h3 {
+  margin-top: 10px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1.35;
+}
+
+.stackQuestionHelp {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.stackChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.stackChoices legend {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.stackChoice {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-control);
+  color: var(--foreground);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1.45;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.stackChoice:has(input:checked) {
+  border-color: var(--teal);
+  background: color-mix(in srgb, var(--teal) 8%, var(--surface));
+}
+
+.stackChoice input {
+  flex: 0 0 auto;
+  accent-color: var(--teal);
+}
+
+.stackCustomChoice {
+  display: grid;
+  gap: 7px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.stackCustomChoice input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--foreground);
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-weight: 400;
+}
+
+.stackCustomChoice input:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.stackWizardActions,
+.stackWizardEndActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stackWizardActions {
+  justify-content: space-between;
+  margin-top: 22px;
+}
+
+.stackWizardSecondary {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.stackWizardSecondary:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.stackWizardPrimary:disabled,
+.stackWizardSecondary:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .emptyNote,
 .loading,
 .error {
@@ -159,6 +348,9 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
   margin-top: 28px;
 }
 
@@ -184,6 +376,39 @@
 .primaryAction:hover {
   background: var(--blue-hover);
   transform: translateY(-2px);
+}
+
+.whatsappAction {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 16px;
+  border: 1px solid #128c7e;
+  background: #128c7e;
+  color: #fff;
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.whatsappAction:hover {
+  border-color: #075e54;
+  background: #075e54;
+  transform: translateY(-2px);
+}
+
+.shareNote {
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 @media (max-width: 720px) {
@@ -213,5 +438,32 @@
 
   .detailSection {
     padding: 18px;
+  }
+
+  .stackWizard {
+    padding: 16px;
+  }
+
+  .stackChoices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stackWizardActions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .stackWizardEndActions {
+    justify-content: flex-end;
+  }
+
+  .actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .primaryAction,
+  .whatsappAction {
+    width: 100%;
   }
 }

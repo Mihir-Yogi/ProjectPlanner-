@@ -1,8 +1,11 @@
+export type ProjectProgressStatus = "pending" | "completed";
+
 export type SavedProject = {
   id: string;
   title: string;
   brief: string;
   status?: "draft" | "planned";
+  progressStatus?: ProjectProgressStatus;
   mode: "idea" | "client";
   projectType: string;
   businessType: string | null;
@@ -30,6 +33,12 @@ export function isProjectId(value: unknown): value is string {
       value,
     )
   );
+}
+
+export function isProjectProgressStatus(
+  value: unknown,
+): value is ProjectProgressStatus {
+  return value === "pending" || value === "completed";
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -65,6 +74,8 @@ export function isSavedProjectDraft(
     (value.status === undefined ||
       value.status === "draft" ||
       value.status === "planned") &&
+    (value.progressStatus === undefined ||
+      isProjectProgressStatus(value.progressStatus)) &&
     (value.mode === "idea" || value.mode === "client") &&
     isString(value.projectType, 200) &&
     (value.businessType === null || isString(value.businessType, 200)) &&
@@ -103,6 +114,7 @@ export function normalizeProjectDraft(
     title: project.title,
     brief: project.brief,
     status: project.status ?? "planned",
+    progressStatus: project.progressStatus ?? "pending",
     mode: project.mode,
     projectType: project.projectType,
     businessType: project.businessType,

@@ -47,29 +47,38 @@ export async function POST(request: Request) {
     return projectApiResponse({ error: "The project ID is invalid." }, 400);
   }
 
-  const draft = normalizeProjectDraft(body.project);
-  const id =
+  const projectId =
     typeof body.projectId === "string" ? body.projectId : crypto.randomUUID();
   const updatedAt = new Date().toISOString();
 
   try {
     const collection = await getUserProjectsCollection();
     const existing = await collection.findOne(
-      { ownerId, id },
-      { projection: { createdAt: 1 } },
+      { ownerId, id: projectId },
+      { projection: { createdAt: 1, progressStatus: 1 } },
     );
     const createdAt = existing?.createdAt ?? updatedAt;
+    const draft = normalizeProjectDraft({
+      ...body.project,
+      progressStatus:
+        body.project.progressStatus ?? existing?.progressStatus ?? "pending",
+    });
 
     await collection.updateOne(
-      { ownerId, id },
+      { ownerId, id: projectId },
       {
         $set: { ...draft, updatedAt },
-        $setOnInsert: { ownerId, id, createdAt },
+        $setOnInsert: { ownerId, id: projectId, createdAt },
       },
       { upsert: true },
     );
 
-    const project: SavedProject = { ...draft, id, createdAt, updatedAt };
+    const project: SavedProject = {
+      ...draft,
+      id: projectId,
+      createdAt,
+      updatedAt,
+    };
     return projectApiResponse(
       { project },
       existing ? 200 : 201,

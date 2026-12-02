@@ -1,14 +1,17 @@
 export type ThemePreference = "system" | "light" | "dark";
 export type ProjectStartPreference = "discovery" | "capture";
+export type QuestionLanguage = "english" | "hindi" | "gujarati";
 
 export type AppPreferences = {
   theme: ThemePreference;
   projectStart: ProjectStartPreference;
+  questionLanguage: QuestionLanguage;
 };
 
 export const DEFAULT_APP_PREFERENCES: AppPreferences = {
   theme: "system",
   projectStart: "discovery",
+  questionLanguage: "english",
 };
 
 export const PREFERENCES_CHANGED_EVENT = "project-planner:preferences-changed";
@@ -30,6 +33,10 @@ function isProjectStartPreference(
   value: unknown,
 ): value is ProjectStartPreference {
   return value === "discovery" || value === "capture";
+}
+
+export function isQuestionLanguage(value: unknown): value is QuestionLanguage {
+  return value === "english" || value === "hindi" || value === "gujarati";
 }
 
 export function getAppPreferencesSnapshot() {
@@ -65,9 +72,11 @@ export function parseAppPreferencesSnapshot(
     }
 
     const value = parsed as Record<string, unknown>;
+    const questionLanguage = value.questionLanguage ?? "english";
     if (
       !isThemePreference(value.theme) ||
-      !isProjectStartPreference(value.projectStart)
+      !isProjectStartPreference(value.projectStart) ||
+      !isQuestionLanguage(questionLanguage)
     ) {
       throw new Error("Invalid preference data.");
     }
@@ -76,6 +85,7 @@ export function parseAppPreferencesSnapshot(
       preferences: {
         theme: value.theme,
         projectStart: value.projectStart,
+        questionLanguage,
       },
       error: "",
     };
